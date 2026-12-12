@@ -20,6 +20,32 @@ Steam Library Localization Finder · V1.0.5
 - 本地 IndexedDB 缓存。游戏库打开时同步，正常商店信息缓存 7 天，失败按分类退避；汉化索引打开时及面板开启期间每 30 分钟检查。
 - 汉化索引使用 [steam-patch-badge](https://github.com/lanlanLZ/steam-patch-badge) 的在线数据，源自 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)，支持多源切换。索引未收录不等于不存在补丁，语言未知不等于无中文。
 
+## 实际界面截图（V1.0.5）
+
+### 游戏汉化筛选入口
+
+打开 Steam 家庭管理页面后，点击右下角的「游戏汉化筛选」。
+
+![游戏汉化筛选入口](docs/screenshots/launch-button.webp)
+
+### 游戏库与组合筛选
+
+合并个人库与家庭共享库，按官方语言、汉化索引等条件筛选。
+
+![游戏库与组合筛选](docs/screenshots/library-overview.webp)
+
+### 汉化补丁详情
+
+查看已收录的汉化补丁及来源。
+
+![汉化补丁详情](docs/screenshots/patch-details.webp)
+
+### 汉化项目管理
+
+设置项目状态、备注和发布链接。
+
+![汉化项目管理](docs/screenshots/project-edit.webp)
+
 ## 隐私与限制
 
 游戏库、汉化计划及缓存存于浏览器本地；脚本读取 Steam 网页登录会话所能访问的数据，不要求输入账号密码，不上传个人游戏库到本项目。Steam 内部接口可能调整，下架、锁区或缺少元数据的游戏可能无法核实。脚本不下载或安装汉化补丁。上游索引的发布及 CDN 缓存可能影响同步时效。
