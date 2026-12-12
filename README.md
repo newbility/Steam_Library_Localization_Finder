@@ -30,4 +30,8 @@ Steam Library Localization Finder · V1.0.5
 
 [更新日志](CHANGELOG.md) · [问题反馈](https://github.com/newbility/Steam_Library_Localization_Finder/issues) · [历史版本](https://github.com/newbility/Steam_Library_Localization_Finder/releases)
 
-代码采用 MIT 许可。第三方补丁索引、补丁文件、Steam 媒体资源归各自权利人所有。本项目并非 Valve 官方产品。
+## 许可与免责
+
+- 代码采用 MIT 许可。
+- 补丁索引的数据来自 SteamPatchLibrary，版权归原作者
+- 第三方补丁索引、补丁文件、Steam 媒体资源归各自权利人所有。本项目并非 Valve 官方产品。
