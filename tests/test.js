@@ -29,3 +29,10 @@ const oldBatch={ts:123,langs:[{id:10,interface:true}],project:{status:'待汉化
 assert(recoverBatchFailure(oldBatch));assert.equal(oldBatch.ts,0);assert(!oldBatch.failure);assert.equal(oldBatch.langs[0].id,10);assert.equal(oldBatch.project.status,'待汉化');
 assert(!recoverBatchFailure({failure:{message:'HTTP 429'}}));
 console.log('PASS: Steam request context, encoding, batch errors and migration');
+const {tagTokens}=require('../steam-library-localization-finder.user.js');
+assert.deepEqual(tagTokens('冒险 解谜，剧情, "Point and Click"'),['冒险','解谜','剧情','point and click']);
+assert.deepEqual(tagTokens('   '),[]);
+const tagged={...game(1,[l(10)]),tagids:[21,22]};
+assert(passes(tagged,{...DEF,tags:'冒险 解谜',genre:'999'},idx,{21:'冒险',22:'解谜'}));
+assert(!passes(tagged,{...DEF,tags:'冒险 动作'},idx,{21:'冒险',22:'解谜'}));
+console.log('PASS: tag AND matching, spaces, commas, quoted phrases, obsolete category');
