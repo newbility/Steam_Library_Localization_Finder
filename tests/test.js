@@ -19,3 +19,13 @@ const g={...mod,ts:t};assert(!due(g,'auto',t+7*day-1));assert(due(g,'auto',t+7*d
 assert.equal(compareVersion('1.0.10','1.0.3'),1);assert.equal(compareVersion('1.0.2','1.0.3'),-1);assert.equal(compareVersion('1.0.3','1.0.3'),0);assert.throws(()=>compareVersion('foo','1.0.3'));assert.equal(readReleaseVersion('// ==UserScript==\n// @version 1.0.4\n// ==/UserScript=='),'1.0.4');assert.throws(()=>readReleaseVersion('<html>error</html>'));
 const meta=fs.readFileSync(path.join(root,'steam-library-localization-finder.meta.js'),'utf8');const script=fs.readFileSync(path.join(root,'steam-library-localization-finder.user.js'),'utf8');assert.equal(meta,script.slice(0,script.indexOf('// ==/UserScript==')+'// ==/UserScript=='.length)+'\n');assert.equal(readReleaseVersion(meta),readReleaseVersion(script));
 console.log('PASS: library, filters, language, patch index, cache, exclusions, version and metadata');
+const {browsePayload,browseBytes,batchFailureKind,recoverBatchFailure}=require('../steam-library-localization-finder.user.js');
+assert.deepEqual(browsePayload([620,730],'CN').context,{language:'schinese',elanguage:6,country_code:'CN',steam_realm:1});
+assert.equal(browsePayload([620],'').context.country_code,undefined);
+assert.deepEqual(browseBytes([620],'CN'),[10,3,8,236,4,18,18,10,8,115,99,104,105,110,101,115,101,16,6,26,2,67,78,32,1,26,20,8,1,16,1,24,1,64,20,72,1,80,1,88,1,144,1,1,152,1,0]);
+assert.equal(batchFailureKind('StoreBrowse/GetItems HTTP 200 / EResult 8'),'batch');
+assert.equal(batchFailureKind('HTTP 429'),'rate');
+const oldBatch={ts:123,langs:[{id:10,interface:true}],project:{status:'待汉化'},failure:{message:'StoreBrowse/GetItems HTTP 200 / EResult 8（请核实登录状态）'}};
+assert(recoverBatchFailure(oldBatch));assert.equal(oldBatch.ts,0);assert(!oldBatch.failure);assert.equal(oldBatch.langs[0].id,10);assert.equal(oldBatch.project.status,'待汉化');
+assert(!recoverBatchFailure({failure:{message:'HTTP 429'}}));
+console.log('PASS: Steam request context, encoding, batch errors and migration');

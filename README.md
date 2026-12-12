@@ -1,6 +1,6 @@
 # Steam 游戏库汉化筛选助手
 
-Steam Library Localization Finder · V1.0.3
+Steam Library Localization Finder · V1.0.4
 
 将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
 
