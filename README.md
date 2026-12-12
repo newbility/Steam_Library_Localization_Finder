@@ -1,6 +1,6 @@
 # Steam 游戏库汉化筛选助手
 
-Steam Library Localization Finder · V1.0.5
+Steam Library Localization Finder · V1.0.6
 
 将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
 
@@ -15,7 +15,7 @@ Steam Library Localization Finder · V1.0.5
 
 - 合并个人与家庭游戏库，按 AppID 去重；保留正式游戏及 Mod，排除 DLC、试玩版、软件和工具等。
 - 官方语言、汉化补丁、来源、评价、发行日期、标签等组合筛选（标签空格分隔、支持引号短语；支持语言弹窗多选，筛选区可折叠）；默认无简中、无繁中、汉化索引未收录、未处理，不限其他语言。
-- 名称及封面悬停预览、静音视频和截图。
+- 名称及封面悬停预览、静音视频和截图；紧凑双栏，媒体缓存 7 天，批量同步期间使用已有缓存。
 - 待汉化、汉化中、待测试、已完成、已发布、已忽略等状态，备注及项目链接，CSV 导出、JSON 备份。
 - 本地 IndexedDB 缓存。游戏库打开时同步，正常商店信息缓存 7 天，失败按分类退避；汉化索引打开时及面板开启期间每 30 分钟检查。
 - 汉化索引使用 [steam-patch-badge](https://github.com/lanlanLZ/steam-patch-badge) 的在线数据，源自 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)，支持多源切换。索引未收录不等于不存在补丁，语言未知不等于无中文。
@@ -45,6 +45,13 @@ Steam Library Localization Finder · V1.0.5
 设置项目状态、备注和发布链接。
 
 ![汉化项目管理](docs/screenshots/project-edit.webp)
+
+## Steam 请求保护
+
+- 个人/家庭库、商店批量数据、单游戏备用查询及悬停媒体共用请求调度；同一页面请求串行，至少间隔 5 秒。
+- 支持 Web Locks 的浏览器可跨同源标签页协调请求，并通过本地存储共享冷却时间。
+- HTTP 429/503、EResult 84 或明确的请求过多页面会触发至少 1 小时冷却，并遵守更长的 Retry-After。关闭筛选面板停止后续扫描；已发送的请求可能完成。
+- 5 秒是本项目的保守策略，不是 Steam 官方保证的安全额度。首次全量查询会比旧版慢；其他扩展或共享网络流量不受本脚本控制。
 
 ## 隐私与限制
 
