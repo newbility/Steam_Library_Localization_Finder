@@ -48,3 +48,18 @@ let staleDraft=structuredClone(legacy);staleDraft.records[123].note='concurrent 
 let del=structuredClone(conflict);del.records[123]=projectRecord({status:'未处理',deleted:true,changed:d3,rev:2});let deleted=applyProtectedChanges(conflict,conflict,del,d3);assert.equal(deleted.records[123].rev,3);assert.equal(projectForDisplay(deleted.records[123]).status,'未处理');assert.equal(mergeProtected(legacy,deleted).records[123].deleted,true);assert.equal(mergeProtected(deleted,legacy).records[123].deleted,true);
 let archive={};let merged=importProjectRecords(deleted.records,legacy.records,archive);assert(merged[123].deleted);assert(archive[123].some(x=>x.note==='note'));const projectOnly=projectBackup(A,deleted);assert(!('games' in projectOnly));assert(!('filters' in projectOnly));assert(!('token' in projectOnly));assert.equal(validateProjectImport(projectOnly,A),projectOnly);assert.throws(()=>validateProjectImport(projectOnly,B));assert.throws(()=>validateProjectImport({...projectOnly,records:{'123':{status:'bogus'}}},A));
 console.log('PASS: legacy migration, account isolation, settings, dual store repair, concurrent records and conflicts, tombstones, safe import, project-only export');
+
+const {beijingTime}=require('../steam-library-localization-finder.user.js');
+const expected='2026-12-13 11:16:14（北京时间）';
+for(const tz of ['UTC','America/Phoenix','America/New_York','Asia/Shanghai']){
+process.env.TZ=tz;
+assert.equal(beijingTime('2026-12-13T03:16:14.527Z'),expected);
+assert.equal(beijingTime('2026-12-13T03:17:01.169Z'),'2026-12-13 11:17:01（北京时间）');
+assert.equal(beijingTime('2026-12-12T23:59:59Z'),'2026-12-13 07:59:59（北京时间）');
+assert.equal(beijingTime('2026-12-13T11:16:14+08:00'),expected);
+assert.equal(beijingTime(Date.parse('2026-12-13T03:16:14Z')),expected);
+assert.equal(beijingTime('2026-12-13'),'2026-12-13');
+assert.equal(beijingTime('12/13/2026, 3:16:14 AM'),'12/13/2026, 3:16:14 AM（旧记录，时区未知）');
+assert.equal(beijingTime(''),'时间未知');
+}
+console.log('PASS: fixed Beijing operation timestamps across browser timezones, midnight rollover, legacy unknown timezone');
