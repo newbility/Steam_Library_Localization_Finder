@@ -18,7 +18,7 @@ withStorageLock=async(me,fn)=>fn();
 globalThis.api={cloudSync,cloudScope,cloudEncode,cloudDecode,cloudPayload,blankProtected,projectRecord,
 init(me){account=me;opened=true;storageReady=true;applyLocal(blankProtected(me));},
 edit(note){records['123']=projectRecord({status:'汉化中',note,rev:records['123']?.rev||0,changed:new Date().toISOString()});},
-get(){return copy(records);},status(){return cloudStatus;},resetBackoff(){cloudBackoff=0;},health:cloudHealth,clearCooldown:async(c)=>cloudHealthUpdate(me,c,{cooldown:0}),refresh:cloudRefreshStatus,clearHealthMemory(){cloudHealthMemory.clear();}};
+get(){return copy(records);},status(){return cloudStatus;},resetBackoff(){cloudBackoff=0;},health:cloudHealth,clearCooldown:async(c)=>cloudHealthUpdate(account,c,{cooldown:0}),refresh:cloudRefreshStatus,clearHealthMemory(){cloudHealthMemory.clear();}};
 `;
 vm.createContext(context);const entry=src.lastIndexOf("if(location.origin==='https://newbility.github.io'");assert(entry>0);vm.runInContext(src.slice(0,entry)+hook+'\n})();',context);
 const api=context.api;
