@@ -29,6 +29,7 @@ jobs:
       - run: node tests/test_cloud_transport.js
       - run: node tests/test_community.js
       - run: node tests/test_sharing.js
+      - run: node tests/test_sharing_transport.js
   release:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
