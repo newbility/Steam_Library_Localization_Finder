@@ -24,3 +24,10 @@ assert.equal(quickProjectStatus('未处理'),'待汉化');assert.equal(quickProj
 assert.equal(sharingDefaultLanguage({uid:'u',lang:'zh-TW'},'u'),'zh-TW');assert.equal(sharingDefaultLanguage({uid:'v',lang:'zh-TW'},'u'),'zh-CN');
 assert.equal(sharingLink('none','https://private.example','https://example.com'),'');assert.equal(sharingLink('own',' https://example.com/release ','https://other.example'),'https://example.com/release');assert.equal(sharingLink('custom','https://private.example','https://public.example'),'https://public.example');assert.throws(()=>sharingLink('own','','https://other.example'));assert.throws(()=>sharingLink('custom','https://private.example',''));
 console.log('PASS: safe star transitions, account-scoped default language, explicit link source selection');
+
+const {normalizedOwnLink}=require('../steam-library-localization-finder.user.js');
+assert.equal(normalizedOwnLink('github.com/owner/repo'),'https://github.com/owner/repo');assert.equal(normalizedOwnLink('http://example.com'),'');assert.equal(normalizedOwnLink(''),'');
+const linkState={mode:'auto',statuses:['translating'],link_policy:'own',projects:[{appid:123,language:'zh-CN',visible:true,status:'translating',choice:'inherit',link_choice:'inherit',release_url:'https://old.example'},{appid:124,language:'zh-CN',visible:true,status:'translating',choice:'inherit',link_choice:'none'}]};
+assert.deepEqual(sharingAutoEntries(linkState,['123','124','125'],{'123':{status:'汉化中',repo:'github.com/a/b'},'124':{status:'汉化中',repo:'https://private.example'},'125':{status:'汉化中',repo:''}},'zh-CN'),[{appid:123,language:'zh-CN',status:'translating',own_link:'https://github.com/a/b'},{appid:125,language:'zh-CN',status:'translating',own_link:null}]);
+assert.equal(sharingPreview({'123':{status:'汉化中',repo:''}}, {projects:[]},{mode:'auto',statuses:['translating'],link_policy:'own'},'zh-CN')[0].release_url,null);
+console.log('PASS: opt-in default link, missing link fallback, individual exception, normalized bare domain');
