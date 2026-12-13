@@ -27,6 +27,13 @@ assert.equal(m.cloudExpiryHeader('GitHub-Authentication-Token-Expiration: 2027-0
 const now=Date.parse('2026-12-12T00:00:00Z'),day=86400000,exp=n=>new Date(now+n*day).toISOString();
 for(const n of [30,7,1,0,-1])assert(m.cloudExpiryReminder(exp(n),now).warning);
 assert(!m.cloudExpiryReminder(exp(31),now).warning);assert(m.cloudExpiryReminder('',now).text.includes('未知'));
+assert.equal(m.cloudRunState({auto:true},{blocked:true}).setting,'已开启');
+assert.equal(m.cloudRunState({auto:true},{blocked:true}).actual,'认证失效，已暂停');
+assert.equal(m.cloudRunState({auto:true},{blocked:true}).blocked,true);
+assert.equal(m.cloudRunState({auto:false},{}).actual,'手动同步模式');
+assert.equal(m.cloudRunState({auto:true},{},true).actual,'等待同步');
+assert.equal(m.cloudRunState({auto:true},{}).actual,'自动同步就绪');
+console.log('PASS: distinguish sync preference and actual blocked state');
 console.log('PASS: expiration header parsing and 30/7/1-day warning tiers');
 console.log('PASS: GitHub backup scope, merge, tombstones, repository restrictions, plain JSON roundtrip, invalid and legacy encrypted file rejection');
 })().catch(e=>{console.error(e);process.exitCode=1;});
