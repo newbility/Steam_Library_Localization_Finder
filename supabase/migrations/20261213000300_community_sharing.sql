@@ -58,6 +58,7 @@ declare u uuid := slf_internal.sharing_uid();
  p public.slf_profiles%rowtype; e jsonb; a bigint; lang text; st text; ch text; link text;
  m text; ident text; nick text; statuses text[]; display_name text; visible boolean; n bigint;
 begin
+ perform pg_advisory_xact_lock(hashtextextended(u::text,0));
  perform slf_internal.consume_quota('sharing-write:'||u::text,20);
  perform slf_internal.consume_quota('sharing-write:global',300);
  if p_revision is null or p_revision<0 or p_entries is null or jsonb_typeof(p_entries)<>'array'

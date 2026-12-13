@@ -16,3 +16,5 @@ assert.deepEqual(sharingAutoEntries(auto,['123','124','125','126'],local,'zh-CN'
 assert.deepEqual(sharingAutoEntries({...auto,mode:'off'},['123'],local,'zh-CN'),[]);
 assert(communityRoute('/rest/v1/rpc/slf_sharing_auto','POST'));assert(communityRoute('/rest/v1/rpc/slf_sharing_revoke','POST'));
 console.log('PASS: automatic payload minimal, never excluded, hidden manual not republished, delete withdrawal');
+
+assert.deepEqual(sharingPreview({'123':{status:'已忽略'}},{projects:[{appid:123,language:'zh-CN',choice:'inherit',visible:true,status:'translating'}]},{mode:'auto',statuses:['translating']},'zh-CN'),[{appid:123,language:'zh-CN',status:null,choice:'inherit',release_url:null}]);

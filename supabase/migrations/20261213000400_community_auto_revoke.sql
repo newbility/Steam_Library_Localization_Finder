@@ -6,6 +6,7 @@ returns jsonb language plpgsql volatile security definer set search_path='' as $
 declare u uuid:=slf_internal.sharing_uid(); p public.slf_profiles%rowtype; q public.slf_community_projects%rowtype;
  e jsonb; a bigint; l text; st text; ch text; entries jsonb:='[]'::jsonb; old_link text;
 begin
+ perform pg_advisory_xact_lock(hashtextextended(u::text,0));
  if p_entries is null or jsonb_typeof(p_entries)<>'array' or jsonb_array_length(p_entries)>200
  or octet_length(p_entries::text)>60000 then raise sqlstate 'PT400' using message='Invalid automatic update'; end if;
  select * into p from public.slf_profiles where user_id=u for update;
@@ -42,6 +43,7 @@ create function public.slf_sharing_revoke(p_all boolean default false,p_entries 
 returns jsonb language plpgsql volatile security definer set search_path='' as $$
 declare u uuid:=slf_internal.sharing_uid(); e jsonb;a bigint;l text; n bigint;
 begin
+ perform pg_advisory_xact_lock(hashtextextended(u::text,0));
  perform slf_internal.consume_quota('sharing-revoke:'||u::text,20);
  perform slf_internal.consume_quota('sharing-revoke:global',300);
  if p_all is null or p_entries is null or jsonb_typeof(p_entries)<>'array' or jsonb_array_length(p_entries)>200
