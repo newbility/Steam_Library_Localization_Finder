@@ -1,7 +1,7 @@
 // Mock GitHub transport and browser storage. No real account or token is used.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const src=fs.readFileSync(__dirname+'/../steam-library-localization-finder.user.js','utf8');
-const me='76561198000000001',cfg={repo:'Alice/SLF_Data',token:'github_pat_'+('x'.repeat(40)),id:12,ownerId:7,branch:'main',encrypted:false,auto:false};
+const me='76561198000000001',cfg={repo:'Alice/SLF_Data',token:'github_pat_'+('x'.repeat(40)),id:12,ownerId:7,branch:'main',auto:false};
 const store=new Map(),calls=[],fake={private:true,visibility:'private',owner:{type:'User',id:7},id:12,default_branch:'main',full_name:cfg.repo,permissions:{push:true}};
 let remote=null,publicRepo=false,allowConfirm=true,forceConflict=false,changeConfigBeforeWrite=false,editDuringWrite=false,auth401=false;
 const context={console,URL,TextEncoder,TextDecoder,crypto:globalThis.crypto,btoa,atob,setTimeout,clearTimeout,setInterval,clearInterval,navigator:{},confirm:()=>allowConfirm,GM_getValue:(k,d)=>store.has(k)?structuredClone(store.get(k)):d,GM_setValue:async(k,v)=>{store.set(k,structuredClone(v));if(editDuringWrite&&k.includes(me)&&!k.startsWith('slf-github-')){editDuringWrite=false;api.edit('second edit while saving');}},GM_xmlhttpRequest:o=>{calls.push({method:o.method,url:o.url,anonymous:o.anonymous,redirect:o.redirect,body:o.data&&JSON.parse(o.data)});let status=200,data=null;const p=new URL(o.url).pathname;
@@ -25,7 +25,7 @@ const api=context.api;
 (async()=>{api.init(me);await api.cloudSync();assert.equal(calls.length,0);store.set('slf-github-config-v1:'+me,cfg);await api.cloudSync();assert.equal(calls.length,0);
 api.edit('first');allowConfirm=false;await api.cloudSync(true);assert(!calls.some(c=>c.method==='PUT'));allowConfirm=true;
 await api.cloudSync(true);assert.equal(calls.filter(c=>c.method==='PUT').length,1);assert(calls.every(c=>c.anonymous&&c.redirect==='error'&&new URL(c.url).origin==='https://api.github.com'));
-let scope=await api.cloudScope(me,cfg.id);let p=await api.cloudDecode(remote.content,me,scope,false,'');assert.equal(p.records['123'].note,'first');
+let scope=await api.cloudScope(me,cfg.id);let p=await api.cloudDecode(remote.content,me,scope);assert.equal(p.records['123'].note,'first');
 const writes=()=>calls.filter(c=>c.method==='PUT').length;
 let n=writes();await api.cloudSync(true);assert.equal(writes(),n);
 publicRepo=true;api.edit('blocked');await api.cloudSync(true);assert.equal(writes(),n);assert(api.status().includes('未同步'));publicRepo=false;
@@ -38,5 +38,11 @@ store.set('slf-github-config-v1:'+me,{...cfg,auto:true});api.resetBackoff();auth
 let count=calls.length;await api.cloudSync(true);await api.cloudSync();assert.equal(calls.length,count);
 api.clearHealthMemory();await api.refresh();assert(api.status().includes('认证失效'));await api.cloudSync(true);assert.equal(calls.length,count);
 auth401=false;const next={...cfg,auto:true,token:'github_pat_'+('z'.repeat(40))};store.set('slf-github-config-v1:'+me,next);api.resetBackoff();await api.cloudSync();assert(calls.length>count);assert(!(await api.health(me,next)).blocked);assert(!api.status().includes('认证失效'));console.log('PASS: persistent 401 stop, last success, replacement credential isolation and resume');
+// Legacy encrypted settings must not access GitHub; existing encrypted files must not be overwritten.
+let oldRemote=remote, before=calls.length;
+store.set('slf-github-config-v1:'+me,{...next,encrypted:true});await api.cloudSync(true);await api.cloudSync();assert.equal(calls.length,before);assert(api.status().includes('旧测试版加密配置'));
+store.set('slf-github-config-v1:'+me,next);remote={sha:'d'.repeat(40),content:Buffer.from(JSON.stringify({format:'slf-cloud-1-encrypted',scope,data:'legacy'})).toString('base64')};
+let beforeWrites=writes();await api.cloudSync(true);assert.equal(writes(),beforeWrites);assert(api.status().includes('旧测试版加密备份'));remote=oldRemote;
+console.log('PASS: old encrypted configuration disabled and encrypted remote file never overwritten');
 console.log('PASS: mocked GitHub transport: opt-in, first confirmation, no redundant PUT, private recheck, SHA conflict retry, config change and edit during persistence');
 })().catch(e=>{console.error(e);process.exitCode=1;});
