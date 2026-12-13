@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');const {bindBackdropClose}=require('../steam-library-localization-finder.user.js');
+const handlers={},dialog={addEventListener:(n,f)=>handlers[n]=f},input={},outside={};let count=0;bindBackdropClose(dialog,()=>count++);
+const send=(type,target=dialog,extra={})=>handlers[type]({target,pointerId:1,button:0,isPrimary:true,clientX:20,clientY:20,...extra});
+send('pointerdown',input);send('pointerup');send('click');assert.equal(count,0,'drag selection from inside to backdrop');
+send('pointerdown');send('pointermove',input);send('pointerup');send('click');assert.equal(count,0,'drag into modal and back');
+send('pointerdown');send('pointermove',dialog,{clientX:90});send('pointerup',dialog,{clientX:90});send('click');assert.equal(count,0,'backdrop drag is not click');
+send('pointerdown');send('pointerup',input);send('click');assert.equal(count,0,'release inside');
+send('pointerdown');send('pointercancel');send('click');assert.equal(count,0,'cancel');
+send('pointerdown',dialog,{button:2});send('pointerup');send('click');assert.equal(count,0,'right click');
+send('pointerdown');send('pointerup');send('click');assert.equal(count,1,'deliberate backdrop click');
+send('click');assert.equal(count,1,'no stale click arm');
+send('pointerdown');send('pointerup',dialog,{pointerId:2});send('click');assert.equal(count,1,'different pointer');
+console.log('PASS: modal backdrop selection drag, cancellation, right-click, genuine outside click');
