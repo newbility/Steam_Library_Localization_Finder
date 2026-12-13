@@ -31,6 +31,7 @@ jobs:
       - run: node tests/test_sharing.js
       - run: node tests/test_sharing_transport.js
       - run: node tests/test_sharing_ui.js
+      - run: node tests/test_history.js
   release:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
