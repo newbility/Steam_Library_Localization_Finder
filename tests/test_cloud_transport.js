@@ -3,13 +3,13 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const src=fs.readFileSync(__dirname+'/../steam-library-localization-finder.user.js','utf8');
 const me='76561198000000001',cfg={repo:'Alice/SLF_Data',token:'github_pat_'+('x'.repeat(40)),id:12,ownerId:7,branch:'main',encrypted:false,auto:false};
 const store=new Map(),calls=[],fake={private:true,visibility:'private',owner:{type:'User',id:7},id:12,default_branch:'main',full_name:cfg.repo,permissions:{push:true}};
-let remote=null,publicRepo=false,allowConfirm=true,forceConflict=false,changeConfigBeforeWrite=false,editDuringWrite=false;
+let remote=null,publicRepo=false,allowConfirm=true,forceConflict=false,changeConfigBeforeWrite=false,editDuringWrite=false,auth401=false;
 const context={console,URL,TextEncoder,TextDecoder,crypto:globalThis.crypto,btoa,atob,setTimeout,clearTimeout,setInterval,clearInterval,navigator:{},confirm:()=>allowConfirm,GM_getValue:(k,d)=>store.has(k)?structuredClone(store.get(k)):d,GM_setValue:async(k,v)=>{store.set(k,structuredClone(v));if(editDuringWrite&&k.includes(me)&&!k.startsWith('slf-github-')){editDuringWrite=false;api.edit('second edit while saving');}},GM_xmlhttpRequest:o=>{calls.push({method:o.method,url:o.url,anonymous:o.anonymous,redirect:o.redirect,body:o.data&&JSON.parse(o.data)});let status=200,data=null;const p=new URL(o.url).pathname;
 if(p==='/repos/Alice/SLF_Data'){data={...fake,private:!publicRepo,visibility:publicRepo?'public':'private'};if(changeConfigBeforeWrite){store.set('slf-github-config-v1:'+me,{...cfg,auto:false,token:'github_pat_'+('y'.repeat(40))});changeConfigBeforeWrite=false;}}
 else if(p.endsWith('/contents'))data=[{name:'README.md'}];
 else if(o.method==='GET'){if(remote)data={type:'file',encoding:'base64',sha:remote.sha,content:remote.content,size:1};else status=404;}
 else if(o.method==='PUT'){const b=JSON.parse(o.data);if(forceConflict){forceConflict=false;status=409;remote.sha='b'.repeat(40);}else{assert.equal(b.sha,remote?.sha);remote={content:b.content,sha:'c'.repeat(40)};status=200;data={content:{sha:remote.sha}};}}
-queueMicrotask(()=>o.onload({status,responseText:JSON.stringify(data),finalUrl:o.url,responseHeaders:''}));return {abort(){}};}};
+if(auth401){status=401;data=null;}queueMicrotask(()=>o.onload({status,responseText:JSON.stringify(data),finalUrl:o.url,responseHeaders:'GitHub-Authentication-Token-Expiration: 2027-12-12 00:00:00 UTC\r\n'}));return {abort(){}};}};
 const hook=String.raw`
 currentSteamID=()=>account;render=()=>{};renderFilters=()=>{};
 readProtectedStores=async me=>({idOKay:true,gmOKay:true,latest:copy(storageBase)});
@@ -18,7 +18,7 @@ withStorageLock=async(me,fn)=>fn();
 globalThis.api={cloudSync,cloudScope,cloudEncode,cloudDecode,cloudPayload,blankProtected,projectRecord,
 init(me){account=me;opened=true;storageReady=true;applyLocal(blankProtected(me));},
 edit(note){records['123']=projectRecord({status:'汉化中',note,rev:records['123']?.rev||0,changed:new Date().toISOString()});},
-get(){return copy(records);},status(){return cloudStatus;},resetBackoff(){cloudBackoff=0;}};
+get(){return copy(records);},status(){return cloudStatus;},resetBackoff(){cloudBackoff=0;},health:cloudHealth,refresh:cloudRefreshStatus,clearHealthMemory(){cloudHealthMemory.clear();}};
 `;
 vm.createContext(context);vm.runInContext(src.replace(/mount\(\);\s*\}\)\(\);\s*$/,hook+'\n})();'),context);
 const api=context.api;
@@ -33,5 +33,10 @@ forceConflict=true;await api.cloudSync(true);assert.equal(writes(),n+2);assert.e
 n=writes();changeConfigBeforeWrite=true;api.edit('config changed');await api.cloudSync(true);assert.equal(writes(),n);
 store.set('slf-github-config-v1:'+me,cfg);
 api.edit('first edit before save');editDuringWrite=true;await api.cloudSync(true);assert.equal(api.get()['123'].note,'second edit while saving');
+// 401 pauses both automatic and manual calls; persistence survives memory reset.
+store.set('slf-github-config-v1:'+me,{...cfg,auto:true});api.resetBackoff();auth401=true;await api.cloudSync();assert(api.status().includes('认证失效'));assert(api.status().includes('最后成功同步'));assert((await api.health(me,cfg)).blocked);
+let count=calls.length;await api.cloudSync(true);await api.cloudSync();assert.equal(calls.length,count);
+api.clearHealthMemory();await api.refresh();assert(api.status().includes('认证失效'));await api.cloudSync(true);assert.equal(calls.length,count);
+auth401=false;const next={...cfg,auto:true,token:'github_pat_'+('z'.repeat(40))};store.set('slf-github-config-v1:'+me,next);api.resetBackoff();await api.cloudSync();assert(calls.length>count);assert(!(await api.health(me,next)).blocked);assert(!api.status().includes('认证失效'));console.log('PASS: persistent 401 stop, last success, replacement credential isolation and resume');
 console.log('PASS: mocked GitHub transport: opt-in, first confirmation, no redundant PUT, private recheck, SHA conflict retry, config change and edit during persistence');
 })().catch(e=>{console.error(e);process.exitCode=1;});
