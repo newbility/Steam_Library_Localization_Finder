@@ -1,0 +1,22 @@
+project_id = "slf-community"
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+[db]
+major_version = 17
+[auth]
+enabled = true
+site_url = "https://newbility.github.io/Steam_Library_Localization_Finder/"
+additional_redirect_urls = ["https://newbility.github.io/Steam_Library_Localization_Finder/auth/callback.html"]
+jwt_expiry = 3600
+enable_signup = true
+enable_anonymous_sign_ins = false
+[auth.email]
+enable_signup = false
+[auth.external.github]
+enabled = false
+client_id = ""
+secret = "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
+redirect_uri = ""

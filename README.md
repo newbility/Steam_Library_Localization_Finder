@@ -1,6 +1,6 @@
 # Steam 游戏库汉化筛选助手
 
-Steam Library Localization Finder · V1.0.8
+Steam Library Localization Finder · V1.0.9 预览（1.0.8.9）
 
 将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
 
@@ -92,3 +92,7 @@ HTTP 401 会持久暂停该令牌的同步请求；重新配置有效令牌后�
 2. [创建细粒度令牌](https://github.com/settings/personal-access-tokens/new)，仅指定该仓库，Contents 读写、Metadata 只读；其他权限不授予。令牌勿发送给他人。
 3. 打开助手 → 设置或导出/备份 → GitHub 私人云端备份，填写 `用户名/SLF_Data`，配置令牌并测试连接。
 4. 首次手动合并并确认范围，之后可开启自动同步。新设备重复仓库及令牌配置并首次合并。GitHub 401 认证失效后保留原自动同步偏好，重新配置有效令牌后恢复。
+
+## V1.0.9 社区身份基础（预览）
+
+社区服务未部署时入口禁用，不请求 Supabase。登录仅使用 GitHub OAuth PKCE，不申请仓库 scope，不使用个人备份 Token；私有项目数据、SteamID 和游戏库不会上传。社区登记尚未开放。部署说明见 [社区服务配置](docs/community-setup.md)。
