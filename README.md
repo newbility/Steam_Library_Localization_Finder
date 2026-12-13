@@ -1,10 +1,12 @@
 # Steam 游戏库汉化筛选助手
 
-Steam Library Localization Finder · V1.0.6
+Steam Library Localization Finder · V1.0.7
 
 将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
 
 ## 安装与自动更新
+
+也可选择 [纯本地独立版 V1.0.7](https://github.com/newbility/Steam_Library_Localization_Finder/tree/local-only)（[安装纯本地版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/local-only/steam-library-localization-finder.user.js)）。两版共用脚本标识，覆盖安装切换；纯本地版使用独立更新地址，不跟随云端功能更新。切换前请导出备份。
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 浏览器扩展。
 2. [一键安装 / 更新正式版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js)。
@@ -45,6 +47,11 @@ Steam Library Localization Finder · V1.0.6
 设置项目状态、备注和发布链接。
 
 ![汉化项目管理](docs/screenshots/project-edit.webp)
+
+## 本地数据保护（V1.0.7）
+
+- IndexedDB 与 Tampermonkey 独立存储双重保存项目及设置，支持自动恢复、独立项目 JSON、冲突历史与仅清理游戏缓存。
+- 两份本地存储均丢失时需外部备份；保留旧版完整备份兼容性。
 
 ## Steam 请求保护
 
