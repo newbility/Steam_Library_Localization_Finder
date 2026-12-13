@@ -1,6 +1,6 @@
 # Steam 游戏库汉化筛选助手
 
-Steam Library Localization Finder · V1.0.7
+Steam Library Localization Finder · V1.0.8 预览（1.0.7.8）
 
 将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
 
@@ -75,3 +75,7 @@ Steam Library Localization Finder · V1.0.7
 - 代码采用 MIT 许可。
 - 补丁索引的数据来自 SteamPatchLibrary，版权归原作者
 - 第三方补丁索引、补丁文件、Steam 媒体资源归各自权利人所有。本项目并非 Valve 官方产品。
+
+## V1.0.8 预览：GitHub 私人备份
+
+仅在本预览分支提供。先导出 JSON，再覆盖安装预览；正式主线及 local-only 不受影响。进入设置或导出/备份，创建本人独立私有仓库（初始化 README），使用仅该仓库 Contents 读写、Metadata 只读的 Fine-grained token。不要分享 Token；输入使用浏览器原生提示框，避免凭据进入 Steam DOM，但不遮蔽输入。首次手动合并，之后可开启自动同步。备份文件使用仓库 ID 和 Steam 账号的哈希作为分区标识（并非匿名化），不包含完整游戏库或真实 SteamID 字段。支持可选 AES-256-GCM 加密，口令仅当前页面保留，刷新需解锁。保持仓库私有；切换公开与正在写入的竞态无法完全防止，建议加密。历史提交可能保留旧数据。预览需真实 GitHub 权限、Tampermonkey 及跨设备测试。

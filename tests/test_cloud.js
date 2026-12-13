@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict');
+const m=require('../steam-library-localization-finder.user.js');
+(async()=>{
+const me='76561198000000001',scope=await m.cloudScope(me,12),base=m.blankProtected(me);
+const rec=(note,rev,deleted=false)=>m.projectRecord({status:'汉化中',note,rev,deleted,changed:'2026-12-12T00:00:00Z'});
+base.records['123']=rec('base',1);const local=structuredClone(base),remote=structuredClone(base);
+local.records['123']=rec('local',2);remote.records['124']=rec('remote',1);
+let merged=m.cloudMerge(local,remote,base);assert.equal(merged.snapshot.records['123'].note,'local');assert.equal(merged.snapshot.records['124'].note,'remote');
+remote.records['123']=rec('conflict',2);merged=m.cloudMerge(local,remote,base);assert.equal(merged.conflictCount,1);assert.equal(merged.snapshot.conflicts['123'].length,1);
+remote.records['123']=rec('',3,true);assert.equal(m.cloudMerge(local,remote,base).snapshot.records['123'].deleted,true);
+assert.equal(m.cloudMerge(local,remote,null).snapshot.records['123'].deleted,true);
+assert.throws(()=>m.cloudRepoName('https://evil.test/foo'));assert.throws(()=>m.cloudToken('ghp_classic'));
+const r={private:true,visibility:'private',owner:{type:'User',id:7},id:12,default_branch:'main',full_name:'Alice/SLF_Data',permissions:{push:true}};
+assert.equal(m.cloudVerifyRepo(r,{repo:'alice/slf_data',ownerId:7}).id,12);
+assert.throws(()=>m.cloudVerifyRepo({...r,private:false},{repo:r.full_name}));
+assert.throws(()=>m.cloudVerifyRepo(r,{repo:r.full_name,ownerId:8}));
+assert.throws(()=>m.cloudVerifyRepo(r,{repo:r.full_name,id:13}));
+const p=m.cloudPayload(merged.snapshot,scope);assert(!JSON.stringify(p).includes(me));assert(!('games' in p));assert(!('token' in p));assert.throws(()=>m.cloudUnpack(p,me,'wrong'));
+const plain=await m.cloudEncode(p,'');assert(m.cloudEqual(await m.cloudDecode(plain,me,scope,false,''),merged.snapshot));
+const pw='test-only-password-2026';const encrypted=await m.cloudEncode(p,pw);assert(!Buffer.from(encrypted,'base64').toString().includes('local'));
+assert(m.cloudEqual(await m.cloudDecode(encrypted,me,scope,true,pw),merged.snapshot));
+await assert.rejects(m.cloudDecode(encrypted,me,scope,true,'wrong-password'));
+await assert.rejects(m.cloudDecode(plain,me,scope,true,pw));
+await assert.rejects(m.cloudDecode(encrypted,me,'wrong',true,pw));
+const tampered=JSON.parse(Buffer.from(encrypted,'base64'));tampered.data=(tampered.data[0]==='A'?'B':'A')+tampered.data.slice(1);await assert.rejects(m.cloudDecode(Buffer.from(JSON.stringify(tampered)).toString('base64'),me,scope,true,pw));
+console.log('PASS: GitHub backup scope, merge, tombstones, repository restrictions, AES-GCM encryption, wrong key and tampering');
+})().catch(e=>{console.error(e);process.exitCode=1;});
