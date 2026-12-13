@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const m=require('../steam-library-localization-finder.user.js');
 (async()=>{
 const c=m.communityConfig('https://abcdefghijklmnopqrst.supabase.co','sb_publishable_'+ 'a'.repeat(40));
-assert(c);assert.equal(m.communityConfig(),null);assert.equal(m.communityConfig(c.url,'sb_secret_'+ 'x'.repeat(40)),null);assert.equal(m.communityConfig('https://evil.test',c.key),null);
+assert(c);assert.equal(m.communityConfig().url,'https://kiwzqsxlcfjucrygmooc.supabase.co');assert(m.communityConfig().key.startsWith('sb_publishable_'));assert.equal(m.communityConfig('',''),null);assert.equal(m.communityConfig(c.url,'sb_secret_'+ 'x'.repeat(40)),null);assert.equal(m.communityConfig('https://evil.test',c.key),null);
 const p=await m.communityPKCE(),p2=await m.communityPKCE();assert.equal(p.verifier.length,64);assert.equal(p.challenge.length,43);assert.notEqual(p.verifier,p2.verifier);
 const a=new URL(m.communityAuthorize(c,p.challenge));assert.equal(a.origin,c.url);assert.equal(a.searchParams.get('provider'),'github');assert.equal(a.searchParams.get('code_challenge_method'),'s256');assert(!a.searchParams.has('scopes'));assert(!a.href.includes(p.verifier));
 const cb=a.searchParams.get('redirect_to');assert.equal(m.communityCallbackCode(cb+'?code=abcdef123456'),'abcdef123456');assert.equal(m.communityCallbackCode(cb+'?code=abcdef123456&code=abcdef123457'),'');assert.equal(m.communityCallbackCode(cb+'#access_token=secret'),'');assert.equal(m.communityCallbackCode('https://evil.test/?code=abcdef123456'),'');

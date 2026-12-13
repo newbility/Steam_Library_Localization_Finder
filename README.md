@@ -1,6 +1,6 @@
 # Steam 游戏库汉化筛选助手
 
-Steam Library Localization Finder · V1.0.9 预览（1.0.8.9）
+Steam Library Localization Finder · V1.0.9 预览（1.0.8.10）
 
 将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
 
@@ -95,4 +95,4 @@ HTTP 401 会持久暂停该令牌的同步请求；重新配置有效令牌后�
 
 ## V1.0.9 社区身份基础（预览）
 
-社区服务未部署时入口禁用，不请求 Supabase。登录仅使用 GitHub OAuth PKCE，不申请仓库 scope，不使用个人备份 Token；私有项目数据、SteamID 和游戏库不会上传。社区登记尚未开放。部署说明见 [社区服务配置](docs/community-setup.md)。
+已绑定专用 Supabase 项目的客户端公开配置；仅在用户主动操作社区账号时请求，实际数据库与 OAuth 尚待管理员部署验证。登录仅使用 GitHub OAuth PKCE，不申请仓库 scope，不使用个人备份 Token；私有项目数据、SteamID 和游戏库不会上传。社区登记尚未开放。部署说明见 [社区服务配置](docs/community-setup.md)。
