@@ -13,3 +13,7 @@
 参考： https://supabase.com/docs/guides/auth/social-sign-in/auth-github 、 https://supabase.com/docs/guides/auth/sessions/pkce-flow 、 https://supabase.com/docs/guides/auth/redirect-urls 、 https://supabase.com/docs/guides/database/postgres/row-level-security 。
 
 隐私：登录仅用于社区身份。服务管理员可见 Supabase Auth 账号资料；公开索引不返回账号 ID、邮箱、备注、SteamID 或私人链接。登录会话仅存 GM 本地，GitHub provider token 不持久化。不请求 repo scope。没有私人云备份表。
+
+## Preview 3 增量迁移
+
+已有基础表的项目只运行 `supabase/migrations/20261213000200_community_rate_limit.sql`，不要重跑基础迁移。限制社区索引匿名共享120次/分钟、已登录每账号60次/分钟、总计600次/分钟；身份查询每账号30次/分钟、总计600次/分钟。计数表在不可公开的 schema 内，不记录 IP；每账号/接口仅一行，管理员后续应定期清理长期不用的配额行。匿名共享配额可能受其他用户影响，不能替代网关防滥用。实际认证仍由 Supabase Auth 自身限流。
