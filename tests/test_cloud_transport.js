@@ -18,7 +18,7 @@ withStorageLock=async(me,fn)=>fn();
 globalThis.api={cloudSync,cloudScope,cloudEncode,cloudDecode,cloudPayload,blankProtected,projectRecord,
 init(me){account=me;opened=true;storageReady=true;applyLocal(blankProtected(me));},
 edit(note){records['123']=projectRecord({status:'汉化中',note,rev:records['123']?.rev||0,changed:new Date().toISOString()});},
-get(){return copy(records);},status(){return cloudStatus;},resetBackoff(){cloudBackoff=0;},health:cloudHealth,clearCooldown:async(c)=>cloudHealthUpdate(account,c,{cooldown:0}),refresh:cloudRefreshStatus,clearHealthMemory(){cloudHealthMemory.clear();}};
+get(){return copy(records);},filter(q){filters.q=q;return saveLocalFilters();},query(){return filters.q;},snapshot(){return draftProtected(account);},status(){return cloudStatus;},resetBackoff(){cloudBackoff=0;},health:cloudHealth,clearCooldown:async(c)=>cloudHealthUpdate(account,c,{cooldown:0}),refresh:cloudRefreshStatus,clearHealthMemory(){cloudHealthMemory.clear();}};
 `;
 vm.createContext(context);const entry=src.lastIndexOf("if(location.origin==='https://newbility.github.io'");assert(entry>0);vm.runInContext(src.slice(0,entry)+hook+'\n})();',context);
 const api=context.api;
@@ -27,9 +27,9 @@ api.edit('first');allowConfirm=false;await api.cloudSync(true);assert(!calls.som
 await api.cloudSync(true);assert.equal(calls.filter(c=>c.method==='PUT').length,1);assert(calls.every(c=>c.anonymous&&c.redirect==='error'&&new URL(c.url).origin==='https://api.github.com'));
 let scope=await api.cloudScope(me,cfg.id);let p=await api.cloudDecode(remote.content,me,scope);assert.equal(p.records['123'].note,'first');
 const writes=()=>calls.filter(c=>c.method==='PUT').length;
-let n=writes();await api.cloudSync(true);assert.equal(writes(),n);
+let n=writes();await api.cloudSync(true);assert.equal(writes(),n);const callsBeforeFilter=calls.length;await api.filter('Game B');assert.equal(calls.length,callsBeforeFilter);assert.equal(store.get('slf-local-filters-v1:'+me).q,'Game B');const legacy=await api.cloudDecode(remote.content,me,scope);legacy.filters.q='Game A';const legacyPayload=api.cloudPayload(legacy,scope);legacyPayload.filters.q='Game A';remote.content=await api.cloudEncode(legacyPayload);await api.cloudSync(true);assert.equal(writes(),n);assert.equal(api.query(),'Game B');assert(!api.status().includes('存在未同步'));
 publicRepo=true;api.edit('blocked');await api.cloudSync(true);assert.equal(writes(),n);assert(api.status().includes('未同步'));publicRepo=false;
-forceConflict=true;await api.cloudSync(true);assert.equal(writes(),n+2);assert.equal(calls.filter(c=>c.method==='PUT').at(-1).body.sha,'b'.repeat(40));
+forceConflict=true;await api.cloudSync(true);assert.equal(writes(),n+2);assert.equal(calls.filter(c=>c.method==='PUT').at(-1).body.sha,'b'.repeat(40));assert.equal(api.query(),'Game B');
 n=writes();changeConfigBeforeWrite=true;api.edit('config changed');await api.cloudSync(true);assert.equal(writes(),n);
 store.set('slf-github-config-v1:'+me,cfg);
 api.edit('first edit before save');editDuringWrite=true;await api.cloudSync(true);assert.equal(api.get()['123'].note,'second edit while saving');

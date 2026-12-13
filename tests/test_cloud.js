@@ -37,3 +37,6 @@ console.log('PASS: distinguish sync preference and actual blocked state');
 console.log('PASS: expiration header parsing and 30/7/1-day warning tiers');
 console.log('PASS: GitHub backup scope, merge, tombstones, repository restrictions, plain JSON roundtrip, invalid and legacy encrypted file rejection');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Browsing filters are no longer part of the cloud synchronization contract.
+{const me='76561198000000001',base=m.blankProtected(me),a=structuredClone(base),b=structuredClone(base);a.filters.q='Game B';b.filters.q='Game A';b.settingsRev=10;b.prefs.delay=500;assert.equal(m.cloudMerge(a,b,base).snapshot.filters.q,'Game B');assert.equal(m.cloudMerge(a,b,base).snapshot.prefs.delay,500);assert(m.cloudEqual(m.cloudPayload(a,'s'),m.cloudPayload({...a,filters:b.filters},'s')));assert.equal(m.cloudPayload(a,'s').filters.q,'');}
