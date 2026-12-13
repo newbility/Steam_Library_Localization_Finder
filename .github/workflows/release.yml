@@ -1,7 +1,7 @@
 name: Test and release userscript
 on:
   push:
-    branches: [main, preview-v1.0.8, preview-v1.0.9, preview-v1.1.0]
+    branches: [main, preview-v1.0.8, preview-v1.0.9, preview-v1.1.0, preview-v1.1.1]
     paths:
       - '*.user.js'
       - '*.meta.js'
@@ -34,6 +34,7 @@ jobs:
       - run: node tests/test_history.js
       - run: node tests/test_backdrop.js
       - run: node tests/test_registration_groups.js
+      - run: node tests/test_catalog.js
   release:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
