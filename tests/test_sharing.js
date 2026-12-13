@@ -31,3 +31,5 @@ const linkState={mode:'auto',statuses:['translating'],link_policy:'own',projects
 assert.deepEqual(sharingAutoEntries(linkState,['123','124','125'],{'123':{status:'汉化中',repo:'github.com/a/b'},'124':{status:'汉化中',repo:'https://private.example'},'125':{status:'汉化中',repo:''}},'zh-CN'),[{appid:123,language:'zh-CN',status:'translating',own_link:'https://github.com/a/b'},{appid:125,language:'zh-CN',status:'translating',own_link:null}]);
 assert.equal(sharingPreview({'123':{status:'汉化中',repo:''}}, {projects:[]},{mode:'auto',statuses:['translating'],link_policy:'own'},'zh-CN')[0].release_url,null);
 console.log('PASS: opt-in default link, missing link fallback, individual exception, normalized bare domain');
+
+const {cloudFailure}=require('../steam-library-localization-finder.user.js');assert.equal(cloudFailure(409,{message:'Conflict'}).limited,false);assert.equal(cloudFailure(422,{message:'Validation Failed'}).limited,false);assert.equal(cloudFailure(422,{message:'secondary rate limit'},'Retry-After: 120\r\n',1000).until,121000);assert(!cloudFailure(422,{message:'secret_token_private'}).message.includes('secret_token'));
