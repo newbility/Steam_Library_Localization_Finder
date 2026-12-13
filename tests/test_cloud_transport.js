@@ -20,7 +20,7 @@ init(me){account=me;opened=true;storageReady=true;applyLocal(blankProtected(me))
 edit(note){records['123']=projectRecord({status:'汉化中',note,rev:records['123']?.rev||0,changed:new Date().toISOString()});},
 get(){return copy(records);},status(){return cloudStatus;},resetBackoff(){cloudBackoff=0;},health:cloudHealth,refresh:cloudRefreshStatus,clearHealthMemory(){cloudHealthMemory.clear();}};
 `;
-vm.createContext(context);vm.runInContext(src.replace(/mount\(\);\s*\}\)\(\);\s*$/,hook+'\n})();'),context);
+vm.createContext(context);const entry=src.lastIndexOf("if(location.origin==='https://newbility.github.io'");assert(entry>0);vm.runInContext(src.slice(0,entry)+hook+'\n})();',context);
 const api=context.api;
 (async()=>{api.init(me);await api.cloudSync();assert.equal(calls.length,0);store.set('slf-github-config-v1:'+me,cfg);await api.cloudSync();assert.equal(calls.length,0);
 api.edit('first');allowConfirm=false;await api.cloudSync(true);assert(!calls.some(c=>c.method==='PUT'));allowConfirm=true;

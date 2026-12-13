@@ -1,15 +1,19 @@
 # V1.0.9 社区基础部署
 
-当前预览的 COMMUNITY_URL / COMMUNITY_KEY 为空，默认没有社区网络请求。先由仓库所有者建立专用 Supabase 项目（Free；建议 Singapore，按实际网络测试选择），启用 Data API，禁止匿名注册与邮箱注册，仅启用 GitHub 登录。不要使用个人数据备份数据库。
+正式版已绑定专用 Supabase 项目的公开 URL 和 Publishable Key；仅在用户主动操作社区入口时联网。先由仓库所有者建立专用 Supabase 项目（Free；建议 Singapore，按实际网络测试选择），启用 Data API，禁止匿名注册与邮箱注册，仅启用 GitHub 登录。不要使用个人数据备份数据库。
 
 1. Supabase Dashboard 新建项目，强随机数据库密码自行保管。
 2. 将 Project URL（https://<project-ref>.supabase.co）和 sb_publishable_... 公钥提供给开发者。不得提供 Secret key、service_role、数据库密码、GitHub OAuth Client secret。正式构建只允许该项目的确切 @connect host。
-3. GitHub Settings / Developer settings / OAuth Apps / New OAuth App：名称 Steam Library Localization Finder；Homepage URL https://newbility.github.io/Steam_Library_Localization_Finder/；Authorization callback URL 使用 Supabase GitHub provider 面板显示的 https://<project-ref>.supabase.co/auth/v1/callback。Client ID 和 Client secret 直接填 Supabase Authentication / Sign In / Providers / GitHub，不进入仓库。
+3. GitHub Settings / Developer settings / OAuth Apps / New OAuth App：名称 Steam Library Localization Finder；Homepage URL https://newbility.github.io/Steam_Library_Localization_Finder/；Authorization callback URL 使用 Supabase GitHub provider 面板显示的 https://kiwzqsxlcfjucrygmooc.supabase.co/auth/v1/callback。Client ID 和 Client secret 直接填 Supabase Authentication / Sign In / Providers / GitHub，不进入仓库。
 4. Supabase Authentication / URL Configuration：Site URL https://newbility.github.io/Steam_Library_Localization_Finder/；Redirect URLs 精确添加 https://newbility.github.io/Steam_Library_Localization_Finder/auth/callback.html ，不要用通配符。
-5. 先运行 SQL 迁移及权限验证，确认没有 anon/authenticated 写入权限。回调页需部署至 GitHub Pages 的 main/docs；预览分支仅保存源文件，尚未部署。
-6. 构建绑定固定公开 URL、公钥与 @connect；测试版安装后由真实浏览器执行 GitHub 登录、回调确认、返回 Steam 核对、刷新、注销、账号隔离、服务故障降级。
+5. 先运行 SQL 迁移及权限验证，确认没有 anon/authenticated 写入权限。回调页源码已提交至 GitHub Pages 的 main/docs；已由用户确认在线可访问。
+6. 已构建绑定固定公开 URL、公钥与 @connect；用户已在真实浏览器验证 GitHub 登录、回调确认、返回 Steam 核对、刷新、注销、账号隔离、服务故障降级。
 7. 本阶段仅身份与公共查询，不开放项目写入。公共索引限制每次最多 200 个 AppID；匿名 IP 级强制限流仍需网关/Edge 服务配置与真实测试，不能将分页上限视为限流。未来 V1.1.0 才新增授权和写入接口。
 
 参考： https://supabase.com/docs/guides/auth/social-sign-in/auth-github 、 https://supabase.com/docs/guides/auth/sessions/pkce-flow 、 https://supabase.com/docs/guides/auth/redirect-urls 、 https://supabase.com/docs/guides/database/postgres/row-level-security 。
 
 隐私：登录仅用于社区身份。服务管理员可见 Supabase Auth 账号资料；公开索引不返回账号 ID、邮箱、备注、SteamID 或私人链接。登录会话仅存 GM 本地，GitHub provider token 不持久化。不请求 repo scope。没有私人云备份表。
+
+## Preview 3 增量迁移（已部署）
+
+已有基础表的项目只运行 `supabase/migrations/20261213000200_community_rate_limit.sql`，不要重跑基础迁移。限制社区索引匿名共享120次/分钟、已登录每账号60次/分钟、总计600次/分钟；身份查询每账号30次/分钟、总计600次/分钟。计数表在不可公开的 schema 内，不记录 IP；每账号/接口仅一行，管理员后续应定期清理长期不用的配额行。匿名共享配额可能受其他用户影响，不能替代网关防滥用。实际认证仍由 Supabase Auth 自身限流。

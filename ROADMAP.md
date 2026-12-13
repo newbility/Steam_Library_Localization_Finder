@@ -7,8 +7,8 @@
 | V1.0.6 | 现有正式版本 | 已发布 |
 | V1.0.7 | 本地双重存储与恢复 | 八项实机验收通过；正式版及纯本地独立分支 |
 | V1.0.8 | GitHub 私人云端备份 | Preview 4 实机验收 25/25 通过，正式版 |
-| V1.0.9 | Supabase 基础服务及认证 | 基础预览开发中；等待真实项目配置与验收 |
-| V1.1.0 | 社区汉化项目登记 | 待开发 |
+| V1.0.9 | Supabase 基础服务及认证 | 已发布；实机24/24、数据库31/31通过 |
+| V1.1.0 | 社区汉化项目登记 | 下一阶段 |
 | V1.1.1 | 社区状态查询及筛选 | 待开发 |
 | V1.1.2 | 社区治理及防恶意占坑 | 待开发 |
 | V1.2.0 | 全面安全验收及正式上线 | 待开发 |
@@ -53,4 +53,4 @@
 ## 安全红线
 不将管理员密钥、用户私人凭据写入源码或公开索引；不将私人备份传给 Supabase；不向公共 GitHub 仓库提交私人数据；公开授权可撤销，但不能保证第三方历史副本被删除。云端异常不得影响本地核心功能。
 
-验收记录：[V1.0.8](docs/acceptance-v1.0.8.md)。正式更新基线 V1.0.8。另保留 [local-only](https://github.com/newbility/Steam_Library_Localization_Finder/tree/local-only) 纯本地独立分支，仅进行必要维护，不跟随云端功能。
+验收记录：[V1.0.8](docs/acceptance-v1.0.8.md)、[V1.0.9](docs/acceptance-v1.0.9.md)。正式更新基线 V1.0.9。另保留 [local-only](https://github.com/newbility/Steam_Library_Localization_Finder/tree/local-only) 纯本地独立分支，仅进行必要维护，不跟随云端功能。

@@ -1,0 +1,20 @@
+name: Community database security tests
+on:
+  push:
+    branches: [preview-v1.0.9, main]
+    paths: ['supabase/**', '.github/workflows/community-db.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase start
+      - run: supabase test db
+      - if: always()
+        run: supabase stop --no-backup
