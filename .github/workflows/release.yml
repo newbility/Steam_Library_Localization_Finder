@@ -33,6 +33,7 @@ jobs:
       - run: node tests/test_sharing_ui.js
       - run: node tests/test_history.js
       - run: node tests/test_backdrop.js
+      - run: node tests/test_registration_groups.js
   release:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
