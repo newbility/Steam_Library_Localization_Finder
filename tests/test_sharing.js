@@ -18,3 +18,9 @@ assert(communityRoute('/rest/v1/rpc/slf_sharing_auto','POST'));assert(communityR
 console.log('PASS: automatic payload minimal, never excluded, hidden manual not republished, delete withdrawal');
 
 assert.deepEqual(sharingPreview({'123':{status:'已忽略'}},{projects:[{appid:123,language:'zh-CN',choice:'inherit',visible:true,status:'translating'}]},{mode:'auto',statuses:['translating']},'zh-CN'),[{appid:123,language:'zh-CN',status:null,choice:'inherit',release_url:null}]);
+
+const {quickProjectStatus,sharingDefaultLanguage,sharingLink}=require('../steam-library-localization-finder.user.js');
+assert.equal(quickProjectStatus('未处理'),'待汉化');assert.equal(quickProjectStatus('待汉化'),'未处理');for(const st of ['汉化中','待测试','已完成','已发布','已忽略',null])assert.equal(quickProjectStatus(st),null);
+assert.equal(sharingDefaultLanguage({uid:'u',lang:'zh-TW'},'u'),'zh-TW');assert.equal(sharingDefaultLanguage({uid:'v',lang:'zh-TW'},'u'),'zh-CN');
+assert.equal(sharingLink('none','https://private.example','https://example.com'),'');assert.equal(sharingLink('own',' https://example.com/release ','https://other.example'),'https://example.com/release');assert.equal(sharingLink('custom','https://private.example','https://public.example'),'https://public.example');assert.throws(()=>sharingLink('own','','https://other.example'));assert.throws(()=>sharingLink('custom','https://private.example',''));
+console.log('PASS: safe star transitions, account-scoped default language, explicit link source selection');
