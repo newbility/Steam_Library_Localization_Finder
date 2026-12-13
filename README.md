@@ -1,13 +1,15 @@
 # Steam 游戏库汉化筛选助手
 
-Steam Library Localization Finder · V1.0.7 预览（1.0.6.7）
+Steam Library Localization Finder · V1.0.7 · 纯本地独立版
 
 将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
+
+本分支独立维护，不接入 GitHub 私人云备份或 Supabase 社区服务；仍需联网查询 Steam 与上游补丁索引。与主线版共用脚本名称、命名空间及本地数据库，覆盖安装切换，不应同时运行。未来从更高版本切回前请导出 JSON 备份。
 
 ## 安装与自动更新
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 浏览器扩展。
-2. [一键安装 / 更新正式版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js)。
+2. [一键安装 / 更新纯本地版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/local-only/steam-library-localization-finder.user.js)。
 3. 登录 Steam 网页，打开 [Steam 家庭管理](https://store.steampowered.com/account/familymanagement)，点击右下角「游戏汉化筛选」。
 4. 在 Tampermonkey 设置中启用脚本更新检查；也可在筛选面板点击「版本 / 更新」检查版本。V1.0.2 用户可原位更新，无需删除旧脚本；建议先导出 JSON 备份。
 
@@ -46,6 +48,12 @@ Steam Library Localization Finder · V1.0.7 预览（1.0.6.7）
 
 ![汉化项目管理](docs/screenshots/project-edit.webp)
 
+## 本地数据保护（V1.0.7）
+
+- IndexedDB 与 Tampermonkey 独立存储双重保存项目及设置，支持自动恢复、独立项目 JSON、冲突历史与仅清理游戏缓存。
+- 两份本地存储均丢失时需外部备份；升级前建议导出 JSON。
+- 本分支仅维护必要的兼容性、安全和错误修复，不跟随主线云端功能更新。
+
 ## Steam 请求保护
 
 - 个人/家庭库、商店批量数据、单游戏备用查询及悬停媒体共用请求调度；同一页面请求串行，至少间隔 5 秒。
@@ -68,15 +76,3 @@ Steam Library Localization Finder · V1.0.7 预览（1.0.6.7）
 - 代码采用 MIT 许可。
 - 补丁索引的数据来自 SteamPatchLibrary，版权归原作者
 - 第三方补丁索引、补丁文件、Steam 媒体资源归各自权利人所有。本项目并非 Valve 官方产品。
-
-
-## V1.0.7 预览版（内部版本号 1.0.6.7）
-
-本分支用于本地数据保护验收，不属于正式自动更新渠道。先在 V1.0.6 导出完整 JSON，再覆盖安装预览版；不要先卸载脚本。打开助手完成账户识别后，确认底部显示「双重存储已保存」。可在「导出 / 备份」独立导出项目、检查冲突、清理当前账户游戏缓存。
-
-- 旧项目、备注、链接及个人设置在 IndexedDB 与 GM 独立存储之间迁移和恢复；两个存储都删除仍需外部备份。
-- 项目删除保留版本标记；导入旧记录不会静默覆盖更新的项目，冲突可手动恢复。
-- 预览只增加 GM 本地存储权限，不接入 GitHub 私人备份或 Supabase，不上传项目数据。
-- Node 逻辑测试、Chromium UI 模拟双存储测试与原有请求保护回归已通过；真实 Tampermonkey 扩展尚待验收。
-
-详见 [开发计划](ROADMAP.md)。
