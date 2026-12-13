@@ -6,6 +6,7 @@ on:
       - '*.user.js'
       - '*.meta.js'
       - 'tests/**'
+      - 'docs/community/**'
       - '.github/workflows/release.yml'
   pull_request:
     branches: [main]
@@ -35,6 +36,8 @@ jobs:
       - run: node tests/test_backdrop.js
       - run: node tests/test_registration_groups.js
       - run: node tests/test_catalog.js
+      - run: node --check docs/community/catalog.js
+      - run: node tests/test_catalog_page.js
   release:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
