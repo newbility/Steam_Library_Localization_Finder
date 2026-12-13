@@ -1,7 +1,7 @@
 name: Community database security tests
 on:
   push:
-    branches: [preview-v1.0.9, main]
+    branches: [preview-v1.0.9, preview-v1.1.0, main]
     paths: ['supabase/**', '.github/workflows/community-db.yml']
   workflow_dispatch:
 permissions:

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const {sharingEntry,sharingPreview,communityRoute}=require('../steam-library-localization-finder.user.js');
+assert.deepEqual(sharingEntry(123,'zh-CN','汉化中','share'),{appid:123,language:'zh-CN',status:'translating',choice:'share',release_url:null});
+assert.equal(sharingEntry(123,'zh-CN','汉化中','never','https://example.com').release_url,null);
+assert.throws(()=>sharingEntry(123,'zh-CN','未处理','share'));
+assert.throws(()=>sharingEntry(123,'zh-CN','汉化中','share','http://example.com'));
+const local={'123':{status:'汉化中',note:'secret',repo:'https://private.example'},'124':{status:'待测试'},'125':{status:'待汉化'},'126':{status:'汉化中',deleted:true}};
+const remote={projects:[{appid:124,language:'zh-CN',choice:'never'}]};
+const p=sharingPreview(local,remote,{mode:'auto',statuses:['translating','testing']},'zh-CN');assert.equal(p.length,1);assert.equal(p[0].appid,123);assert.equal(p[0].release_url,null);assert(!JSON.stringify(p).includes('secret'));assert(!JSON.stringify(p).includes('private.example'));
+assert.deepEqual(sharingPreview(local,remote,{mode:'off',statuses:['translating']},'zh-CN'),[]);
+assert(communityRoute('/rest/v1/rpc/slf_sharing_apply','POST'));assert(!communityRoute('/rest/v1/slf_community_projects','POST'));
+console.log('PASS: explicit sharing payload, never exclusion, preview, privacy, route allowlist');
