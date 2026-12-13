@@ -1,11 +1,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(15);
+select plan(17);
 select ok(not has_table_privilege('anon','public.slf_profiles','SELECT'),'anon cannot read profiles');
 select ok(not has_table_privilege('anon','public.slf_community_projects','SELECT'),'anon cannot read raw projects');
 select ok(not has_table_privilege('authenticated','public.slf_profiles','INSERT,UPDATE,DELETE'),'profile writes denied');
 select ok(not has_table_privilege('authenticated','public.slf_community_projects','INSERT,UPDATE,DELETE'),'project writes denied');
+select ok(not has_table_privilege('anon','public.slf_profiles','INSERT,UPDATE,DELETE'),'anon profile writes denied');
+select ok(not has_table_privilege('anon','public.slf_community_projects','INSERT,UPDATE,DELETE'),'anon project writes denied');
 select ok(not has_function_privilege('anon','public.slf_community_me()','EXECUTE'),'anon cannot call me');
 select ok(has_function_privilege('anon','public.slf_community_index(bigint,integer)','EXECUTE'),'anon can read index');
 insert into auth.users(id,aud,role,email) values
