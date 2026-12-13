@@ -9,3 +9,10 @@ const p=sharingPreview(local,remote,{mode:'auto',statuses:['translating','testin
 assert.deepEqual(sharingPreview(local,remote,{mode:'off',statuses:['translating']},'zh-CN'),[]);
 assert(communityRoute('/rest/v1/rpc/slf_sharing_apply','POST'));assert(!communityRoute('/rest/v1/slf_community_projects','POST'));
 console.log('PASS: explicit sharing payload, never exclusion, preview, privacy, route allowlist');
+
+const {sharingAutoEntries}=require('../steam-library-localization-finder.user.js');
+const auto={mode:'auto',statuses:['translating','testing'],projects:[{appid:124,language:'zh-CN',choice:'never',visible:false},{appid:125,language:'zh-CN',choice:'share',visible:false},{appid:126,language:'zh-CN',choice:'inherit',visible:true,status:'translating'}]};
+assert.deepEqual(sharingAutoEntries(auto,['123','124','125','126'],local,'zh-CN'),[{appid:123,language:'zh-CN',status:'translating'},{appid:126,language:'zh-CN',status:null}]);
+assert.deepEqual(sharingAutoEntries({...auto,mode:'off'},['123'],local,'zh-CN'),[]);
+assert(communityRoute('/rest/v1/rpc/slf_sharing_auto','POST'));assert(communityRoute('/rest/v1/rpc/slf_sharing_revoke','POST'));
+console.log('PASS: automatic payload minimal, never excluded, hidden manual not republished, delete withdrawal');
