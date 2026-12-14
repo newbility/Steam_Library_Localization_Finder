@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(28);
+select plan(43);
 select ok(slf_internal.nickname_valid('小明汉化组'),'Chinese nickname');
 select ok(slf_internal.nickname_valid('官方中文汉化组'),'no broad official keyword ban');
 select ok(not slf_internal.nickname_valid('https://example.com'),'url nickname rejected');
@@ -32,5 +32,32 @@ select is(slf_internal.link_kind('https://github.com/u/r/releases/latest'),'page
 select is(slf_internal.link_state('https://github.com/u/r/releases/latest'),'allow','release page allowed');
 select is(slf_internal.link_summary('https://github.com/u/r?token=secret'),'/u/r','summary excludes query');
 select ok(not has_table_privilege('authenticated','slf_internal.link_scope_rules','INSERT'),'ordinary account cannot change rules');
+
+select is(slf_internal.link_state('https://www.bilibili.com/video/av123456/'),'blocked','trailing slash cannot evade exact deny');
+select is(slf_internal.link_kind('https://drive.google.com/uc?id=abc'),'unknown','unrecognized share host endpoint still forces warning');
+select is(slf_internal.link_kind('https://drive.google.com/file/d/abc/view'),'share','known share page');
+insert into auth.users(id,aud,role,email) values ('00000000-0000-0000-0000-000000000081','authenticated','authenticated','scoped-links@example.invalid');
+insert into auth.identities(id,user_id,provider_id,provider,identity_data) values ('00000000-0000-0000-0000-000000000082','00000000-0000-0000-0000-000000000081','slf-scoped','github','{"sub":"slf-scoped","user_name":"slf-scoped"}');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000081","role":"authenticated","is_anonymous":false}',true);
+select throws_ok($$select public.slf_sharing_apply(0,'{"mode":"manual","statuses":[],"identity":"nickname","nickname":"https://example.com"}','[]')$$,'PT400','Invalid public nickname','old client write cannot bypass server nickname rule');
+select is(public.slf_sharing_apply(0,'{"mode":"manual","statuses":[],"identity":"nickname","nickname":"小明汉化组"}','[{"appid":6101,"language":"zh-CN","status":"published","choice":"share","release_url":"https://github.com/u/r/releases/download/v1/patch.exe"},{"appid":6102,"language":"zh-CN","status":"published","choice":"share","release_url":"https://www.bilibili.com/video/BV1vYC2zEEZ8"},{"appid":6103,"language":"zh-CN","status":"published","choice":"share","release_url":"https://www.bilibili.com/read/cv123456"}]')->>'revision','1','registration unaffected by link type');
+select set_config('test.slf_download_ref',(select link_ref::text from public.slf_community_projects where appid=6101),true);
+select set_config('test.slf_pending_ref',(select link_ref::text from public.slf_community_projects where appid=6103),true);
+select is(public.slf_link_classify_v2('https://www.bilibili.com/video/BV1vYC2zEEZ8')->>'state','allow','authenticated publisher classification');
+reset role;
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+select is(public.slf_catalog_link_details_v2(6101)->'rows'->0->>'link_kind','download','public type projection');
+select is(public.slf_catalog_link_details_v2(6101)->'rows'->0->>'link_summary','/u/r/releases/download/v1/patch.exe','public download summary');
+select is(public.slf_catalog_link_details_v2(6102)->'rows'->0->>'public_name','小明汉化组','safe custom name');
+select is(public.slf_catalog_link_details_v2(6103)->'rows'->0->>'link_summary',null::text,'pending summary withheld');
+select is(public.slf_catalog_link_details_v2(6103)->'rows'->0->>'link_kind',null::text,'pending kind withheld');
+select throws_ok($$select public.slf_catalog_open_link(current_setting('test.slf_download_ref')::uuid)$$,'PT404','Link is not currently available','legacy endpoint denies forced-warning download');
+select is(public.slf_catalog_open_link_v2(current_setting('test.slf_download_ref')::uuid)->>'kind','download','v2 client receives type');
+select throws_ok($$select public.slf_catalog_open_link_v2(current_setting('test.slf_pending_ref')::uuid)$$,'PT404','Link is not currently available','pending cannot resolve');
+select ok(not ((public.slf_catalog_link_details_v2(6101)->'rows'->0) ?| array['release_url','owner_id','project_id']),'no private identity or raw URL in projection');
+reset role;
+
 select * from finish();
 rollback;
