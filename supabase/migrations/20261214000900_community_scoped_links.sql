@@ -45,7 +45,7 @@ $$;
 revoke all on function slf_internal.link_path(text) from public,anon,authenticated;
 create function slf_internal.link_canonical(u text) returns text
 language sql immutable security invoker set search_path='' as $$
- select case when slf_internal.link_host(u) is not null then 'https://'||slf_internal.link_host(u)||slf_internal.link_path(u)||coalesce(substring(u from '\?[^#]*'),'') end;
+ select case when slf_internal.link_host(u) is not null then 'https://'||slf_internal.link_host(u)||slf_internal.link_path(u)||coalesce(substring(split_part(u,'#',1) from '\?[^#]*'),'') end;
 $$;
 revoke all on function slf_internal.link_canonical(text) from public,anon,authenticated;
 create table slf_internal.link_scope_rules(
@@ -91,7 +91,7 @@ begin
  -- Ambiguous paths must never bypass a scoped deny by browser normalization.
  if p ~ '%' or p ~ '(^|/)\.{1,2}(/|$)' or p like '%//%' then return 'pending';end if;
  if exists(select 1 from slf_internal.link_scope_rules r where r.domain=h and r.state='blocked' and
-   ((r.scope='exact' and rtrim(slf_internal.link_path(r.target),'/')=rtrim(p,'/')) or (r.scope='path' and left(p,length(r.target))=r.target))) then return 'blocked';end if;
+   ((r.scope='exact' and (rtrim(slf_internal.link_path(r.target),'/')=rtrim(p,'/') or (h='github.com' and lower(rtrim(slf_internal.link_path(r.target),'/'))=lower(rtrim(p,'/'))))) or (r.scope='path' and (left(p,length(r.target))=r.target or (h='github.com' and lower(left(p,length(r.target)))=lower(r.target)))))) then return 'blocked';end if;
  k:=slf_internal.link_kind(u);if k='redirect' then return 'pending';end if;
  select r.state into scoped from slf_internal.link_scope_rules r where r.domain=h and
    ((r.scope='exact' and r.target=slf_internal.link_canonical(u)) or
