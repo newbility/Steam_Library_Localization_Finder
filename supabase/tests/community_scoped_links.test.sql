@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(58);
+select plan(61);
 select ok(slf_internal.nickname_valid('小明汉化组'),'Chinese nickname');
 select ok(slf_internal.nickname_valid('官方中文汉化组'),'no broad official keyword ban');
 select ok(not slf_internal.nickname_valid('https://example.com'),'url nickname rejected');
@@ -89,6 +89,11 @@ update public.slf_community_projects set visibility=false,public_name=null,relea
 set local role anon;
 select throws_ok($$select public.slf_catalog_release_page_v2(current_setting('test.slf_download_ref')::uuid)$$,'PT404','Release page is not currently available','revoked source reference cannot resolve shortcut');
 reset role;
+
+
+select is(slf_internal.link_kind('https://github.com/u/r?raw=1'),'download','download query is forced-warning type');
+select is(slf_internal.link_kind('https://github.com/u/r?other=1'),'unknown','unrecognized query is not silently treated as page');
+select is(slf_internal.link_state('https://github.com/u/r;alias'),'pending','ambiguous path delimiter not exposed');
 
 select * from finish();
 rollback;
