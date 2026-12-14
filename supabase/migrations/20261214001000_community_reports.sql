@@ -52,10 +52,10 @@ revoke all on slf_internal.report_cases,slf_internal.report_entries from public,
 create function public.slf_report_submit(p_ref uuid,p_reason text,p_description text default '')
 returns jsonb language plpgsql volatile security definer set search_path='' as $$
 declare u uuid:=slf_internal.sharing_uid(); q public.slf_community_projects%rowtype;
- c uuid; pr integer; d text:=btrim(coalesce(p_description,'')); rid uuid;
+ c uuid; pr integer; d text:=btrim(replace(replace(coalesce(p_description,''),chr(13)||chr(10),chr(10)),chr(13),chr(10))); rid uuid;
 begin
  if p_ref is null or p_reason is null or p_reason not in ('malware','phishing','impersonation','broken','false_progress','advertising','violation','other')
- or char_length(d)>1000 or octet_length(d)>4000 or d ~ '[[:cntrl:]]' then
+ or char_length(d)>1000 or octet_length(d)>4000 or replace(d,chr(10),'') ~ '[[:cntrl:]]' then
  raise sqlstate 'PT400' using message='Invalid report fields';end if;
  if p_reason='other' and d='' then raise sqlstate 'PT400' using message='Description required';end if;
  -- Serialize per reporter, including concurrent submissions; daily quota uses UTC.
@@ -71,7 +71,7 @@ begin
  if q.owner_id=u then raise sqlstate 'PT400' using message='Cannot report own registration';end if;
  pr:=case when p_reason in ('malware','phishing') then 3 when p_reason in ('impersonation','violation') then 2 else 1 end;
  insert into slf_internal.report_cases as a(target_ref,target_project_id,target_owner_id,appid,language,target_status,target_public_name,target_release_url,priority)
- values(p_ref,q.project_id,q.owner_id,q.appid,q.language,q.status,q.public_name,q.release_url,pr)
+ values(p_ref,q.project_id,q.owner_id,q.appid,q.language,q.status,q.public_name,case when slf_internal.link_state(q.release_url) in ('allow','risk') then q.release_url else null end,pr)
  on conflict(target_ref) do update set priority=greatest(a.priority,excluded.priority),last_report_at=now()
  where a.state='pending' returning case_id into c;
  if c is null then raise sqlstate 'PT409' using message='Report case already closed';end if;
