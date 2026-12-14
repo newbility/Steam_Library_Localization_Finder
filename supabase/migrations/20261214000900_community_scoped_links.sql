@@ -127,24 +127,24 @@ $$;
 revoke all on function public.slf_catalog_open_link_v2(uuid) from public,anon,authenticated;
 grant execute on function public.slf_catalog_open_link_v2(uuid) to anon,authenticated;
 create function slf_internal.link_summary(u text) returns text
-language sql immutable security invoker set search_path='' as $
+language sql immutable security invoker set search_path='' as $$
  select case when slf_internal.link_kind(u)='share' then '网盘分享页面'
  else left(slf_internal.link_path(u),96)||case when length(slf_internal.link_path(u))>96 then '…' else '' end end;
-$;
+$$;
 revoke all on function slf_internal.link_summary(text) from public,anon,authenticated;
 create function public.slf_link_classify_v2(p_url text) returns jsonb
-language plpgsql volatile security definer set search_path='' as $
+language plpgsql volatile security definer set search_path='' as $$
 begin
  perform slf_internal.catalog_quota();
  if p_url is null or length(p_url)>500 then raise sqlstate 'PT400' using message='Invalid link candidate';end if;
  return jsonb_build_object('state',slf_internal.link_state(p_url),'kind',slf_internal.link_kind(p_url));
 end;
-$;
+$$;
 revoke all on function public.slf_link_classify_v2(text) from public,anon,authenticated;
 grant execute on function public.slf_link_classify_v2(text) to authenticated;
 
 create function slf_internal.catalog_link_details_v2(p_appid bigint,p_language text,p_offset integer) returns jsonb
-language sql stable security invoker set search_path='' as $
+language sql stable security invoker set search_path='' as $$
  with gen as (select version::text as v from slf_internal.catalog_generation where id),
  page as (
  select q.language,q.status,q.public_name,q.release_url,q.link_ref,q.confirmed_at,slf_internal.link_state(q.release_url) as link_state
@@ -163,10 +163,10 @@ language sql stable security invoker set search_path='' as $
  )
  select jsonb_build_object('version',gen.v,'more',(select count(*)>100 from page),
  'rows',coalesce((select jsonb_agg(to_jsonb(t)) from projected t),'[]'::jsonb)) from gen;
-$;
+$$;
 revoke all on function slf_internal.catalog_link_details_v2(bigint,text,integer) from public,anon,authenticated;
 create function public.slf_catalog_link_details_v2(p_appid bigint,p_language text default null,p_offset integer default 0,p_version text default null) returns jsonb
-language plpgsql volatile security definer set search_path='' as $
+language plpgsql volatile security definer set search_path='' as $$
 declare v jsonb;
 begin
  if p_appid is null or p_appid<1 or p_appid>4294967295 or (p_language is not null and p_language not in ('zh-CN','zh-TW')) or p_offset is null or p_offset<0 or p_offset>10000 or (p_version is not null and p_version !~ '^[0-9]{1,20}
@@ -176,7 +176,7 @@ commit;
  v:=slf_internal.catalog_link_details_v2(p_appid,p_language,p_offset);
  if p_version is not null and v->>'version' is distinct from p_version then raise sqlstate 'PT409' using message='Catalog version changed';end if;return v;
 end;
-$;
+$$;
 revoke all on function public.slf_catalog_link_details_v2(bigint,text,integer,text) from public,anon,authenticated;
 grant execute on function public.slf_catalog_link_details_v2(bigint,text,integer,text) to anon,authenticated;
 
@@ -237,24 +237,24 @@ $$;
 revoke all on function public.slf_catalog_open_link_v2(uuid) from public,anon,authenticated;
 grant execute on function public.slf_catalog_open_link_v2(uuid) to anon,authenticated;
 create function slf_internal.link_summary(u text) returns text
-language sql immutable security invoker set search_path='' as $
+language sql immutable security invoker set search_path='' as $$
  select case when slf_internal.link_kind(u)='share' then '网盘分享页面'
  else left(slf_internal.link_path(u),96)||case when length(slf_internal.link_path(u))>96 then '…' else '' end end;
-$;
+$$;
 revoke all on function slf_internal.link_summary(text) from public,anon,authenticated;
 create function public.slf_link_classify_v2(p_url text) returns jsonb
-language plpgsql volatile security definer set search_path='' as $
+language plpgsql volatile security definer set search_path='' as $$
 begin
  perform slf_internal.catalog_quota();
  if p_url is null or length(p_url)>500 then raise sqlstate 'PT400' using message='Invalid link candidate';end if;
  return jsonb_build_object('state',slf_internal.link_state(p_url),'kind',slf_internal.link_kind(p_url));
 end;
-$;
+$$;
 revoke all on function public.slf_link_classify_v2(text) from public,anon,authenticated;
 grant execute on function public.slf_link_classify_v2(text) to authenticated;
 
 create function slf_internal.catalog_link_details_v2(p_appid bigint,p_language text,p_offset integer) returns jsonb
-language sql stable security invoker set search_path='' as $
+language sql stable security invoker set search_path='' as $$
  with gen as (select version::text as v from slf_internal.catalog_generation where id),
  page as (
  select q.language,q.status,q.public_name,q.release_url,q.link_ref,q.confirmed_at,slf_internal.link_state(q.release_url) as link_state
@@ -273,10 +273,10 @@ language sql stable security invoker set search_path='' as $
  )
  select jsonb_build_object('version',gen.v,'more',(select count(*)>100 from page),
  'rows',coalesce((select jsonb_agg(to_jsonb(t)) from projected t),'[]'::jsonb)) from gen;
-$;
+$$;
 revoke all on function slf_internal.catalog_link_details_v2(bigint,text,integer) from public,anon,authenticated;
 create function public.slf_catalog_link_details_v2(p_appid bigint,p_language text default null,p_offset integer default 0,p_version text default null) returns jsonb
-language plpgsql volatile security definer set search_path='' as $
+language plpgsql volatile security definer set search_path='' as $$
 declare v jsonb;
 begin
  if p_appid is null or p_appid<1 or p_appid>4294967295 or (p_language is not null and p_language not in ('zh-CN','zh-TW')) or p_offset is null or p_offset<0 or p_offset>10000 or (p_version is not null and p_version !~ '^[0-9]{1,20}
@@ -286,7 +286,7 @@ commit;
  v:=slf_internal.catalog_link_details_v2(p_appid,p_language,p_offset);
  if p_version is not null and v->>'version' is distinct from p_version then raise sqlstate 'PT409' using message='Catalog version changed';end if;return v;
 end;
-$;
+$$;
 revoke all on function public.slf_catalog_link_details_v2(bigint,text,integer,text) from public,anon,authenticated;
 grant execute on function public.slf_catalog_link_details_v2(bigint,text,integer,text) to anon,authenticated;
 
@@ -347,24 +347,24 @@ $$;
 revoke all on function public.slf_catalog_open_link_v2(uuid) from public,anon,authenticated;
 grant execute on function public.slf_catalog_open_link_v2(uuid) to anon,authenticated;
 create function slf_internal.link_summary(u text) returns text
-language sql immutable security invoker set search_path='' as $
+language sql immutable security invoker set search_path='' as $$
  select case when slf_internal.link_kind(u)='share' then '网盘分享页面'
  else left(slf_internal.link_path(u),96)||case when length(slf_internal.link_path(u))>96 then '…' else '' end end;
-$;
+$$;
 revoke all on function slf_internal.link_summary(text) from public,anon,authenticated;
 create function public.slf_link_classify_v2(p_url text) returns jsonb
-language plpgsql volatile security definer set search_path='' as $
+language plpgsql volatile security definer set search_path='' as $$
 begin
  perform slf_internal.catalog_quota();
  if p_url is null or length(p_url)>500 then raise sqlstate 'PT400' using message='Invalid link candidate';end if;
  return jsonb_build_object('state',slf_internal.link_state(p_url),'kind',slf_internal.link_kind(p_url));
 end;
-$;
+$$;
 revoke all on function public.slf_link_classify_v2(text) from public,anon,authenticated;
 grant execute on function public.slf_link_classify_v2(text) to authenticated;
 
 create function slf_internal.catalog_link_details_v2(p_appid bigint,p_language text,p_offset integer) returns jsonb
-language sql stable security invoker set search_path='' as $
+language sql stable security invoker set search_path='' as $$
  with gen as (select version::text as v from slf_internal.catalog_generation where id),
  page as (
  select q.language,q.status,q.public_name,q.release_url,q.link_ref,q.confirmed_at,slf_internal.link_state(q.release_url) as link_state
@@ -383,10 +383,10 @@ language sql stable security invoker set search_path='' as $
  )
  select jsonb_build_object('version',gen.v,'more',(select count(*)>100 from page),
  'rows',coalesce((select jsonb_agg(to_jsonb(t)) from projected t),'[]'::jsonb)) from gen;
-$;
+$$;
 revoke all on function slf_internal.catalog_link_details_v2(bigint,text,integer) from public,anon,authenticated;
 create function public.slf_catalog_link_details_v2(p_appid bigint,p_language text default null,p_offset integer default 0,p_version text default null) returns jsonb
-language plpgsql volatile security definer set search_path='' as $
+language plpgsql volatile security definer set search_path='' as $$
 declare v jsonb;
 begin
  if p_appid is null or p_appid<1 or p_appid>4294967295 or (p_language is not null and p_language not in ('zh-CN','zh-TW')) or p_offset is null or p_offset<0 or p_offset>10000 or (p_version is not null and p_version !~ '^[0-9]{1,20}
@@ -396,7 +396,7 @@ commit;
  v:=slf_internal.catalog_link_details_v2(p_appid,p_language,p_offset);
  if p_version is not null and v->>'version' is distinct from p_version then raise sqlstate 'PT409' using message='Catalog version changed';end if;return v;
 end;
-$;
+$$;
 revoke all on function public.slf_catalog_link_details_v2(bigint,text,integer,text) from public,anon,authenticated;
 grant execute on function public.slf_catalog_link_details_v2(bigint,text,integer,text) to anon,authenticated;
 
@@ -456,24 +456,24 @@ $$;
 revoke all on function public.slf_catalog_open_link_v2(uuid) from public,anon,authenticated;
 grant execute on function public.slf_catalog_open_link_v2(uuid) to anon,authenticated;
 create function slf_internal.link_summary(u text) returns text
-language sql immutable security invoker set search_path='' as $
+language sql immutable security invoker set search_path='' as $$
  select case when slf_internal.link_kind(u)='share' then '网盘分享页面'
  else left(slf_internal.link_path(u),96)||case when length(slf_internal.link_path(u))>96 then '…' else '' end end;
-$;
+$$;
 revoke all on function slf_internal.link_summary(text) from public,anon,authenticated;
 create function public.slf_link_classify_v2(p_url text) returns jsonb
-language plpgsql volatile security definer set search_path='' as $
+language plpgsql volatile security definer set search_path='' as $$
 begin
  perform slf_internal.catalog_quota();
  if p_url is null or length(p_url)>500 then raise sqlstate 'PT400' using message='Invalid link candidate';end if;
  return jsonb_build_object('state',slf_internal.link_state(p_url),'kind',slf_internal.link_kind(p_url));
 end;
-$;
+$$;
 revoke all on function public.slf_link_classify_v2(text) from public,anon,authenticated;
 grant execute on function public.slf_link_classify_v2(text) to authenticated;
 
 create function slf_internal.catalog_link_details_v2(p_appid bigint,p_language text,p_offset integer) returns jsonb
-language sql stable security invoker set search_path='' as $
+language sql stable security invoker set search_path='' as $$
  with gen as (select version::text as v from slf_internal.catalog_generation where id),
  page as (
  select q.language,q.status,q.public_name,q.release_url,q.link_ref,q.confirmed_at,slf_internal.link_state(q.release_url) as link_state
@@ -492,10 +492,10 @@ language sql stable security invoker set search_path='' as $
  )
  select jsonb_build_object('version',gen.v,'more',(select count(*)>100 from page),
  'rows',coalesce((select jsonb_agg(to_jsonb(t)) from projected t),'[]'::jsonb)) from gen;
-$;
+$$;
 revoke all on function slf_internal.catalog_link_details_v2(bigint,text,integer) from public,anon,authenticated;
 create function public.slf_catalog_link_details_v2(p_appid bigint,p_language text default null,p_offset integer default 0,p_version text default null) returns jsonb
-language plpgsql volatile security definer set search_path='' as $
+language plpgsql volatile security definer set search_path='' as $$
 declare v jsonb;
 begin
  if p_appid is null or p_appid<1 or p_appid>4294967295 or (p_language is not null and p_language not in ('zh-CN','zh-TW')) or p_offset is null or p_offset<0 or p_offset>10000 or (p_version is not null and p_version !~ '^[0-9]{1,20}
@@ -505,7 +505,7 @@ commit;
  v:=slf_internal.catalog_link_details_v2(p_appid,p_language,p_offset);
  if p_version is not null and v->>'version' is distinct from p_version then raise sqlstate 'PT409' using message='Catalog version changed';end if;return v;
 end;
-$;
+$$;
 revoke all on function public.slf_catalog_link_details_v2(bigint,text,integer,text) from public,anon,authenticated;
 grant execute on function public.slf_catalog_link_details_v2(bigint,text,integer,text) to anon,authenticated;
 
