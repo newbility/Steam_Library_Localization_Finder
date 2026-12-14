@@ -69,10 +69,10 @@ declare h text:=slf_internal.link_host(u); p text:=slf_internal.link_path(u);
 begin
  if h is null then return 'unknown'; end if;
  if p ~* '(^|/)(redirect|out|away|jump|url|link)(/|$)' or u ~* '[?&](url|redirect|redirect_uri|target|next|continue|dest|destination)=' then return 'redirect'; end if;
- if p ~* '(^|/)(download|downloads|raw|archive|attachments)(/|$)' or p ~* '\.(exe|msi|bat|cmd|ps1|dll|zip|7z|rar|tar|gz|apk|scr|com|iso|bin|jar|vbs|js|sh)(/|$)' or u ~* '[?&](download|dl)(=|&|$)' then return 'download';end if;
- if p ~ '[%]' or p ~ '(^|/)\.{1,2}(/|$)' or p like '%//%' then return 'unknown';end if;
- if h='github.com' and p ~ '^/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+(/releases(/(latest|tag/[A-Za-z0-9_.-]+))?)?/?$' then return 'page';end if;
- if h='www.bilibili.com' and p ~ '^/video/(BV[0-9A-Za-z]{10}|av[0-9]+)/?$' then return 'page';end if;
+ if p ~* '(^|/)(download|downloads|raw|archive|attachments)(/|$)' or p ~* '\.(exe|msi|bat|cmd|ps1|dll|zip|7z|rar|tar|gz|apk|scr|com|iso|bin|jar|vbs|js|sh)(/|$)' or split_part(u,'#',1) ~* '[?&](download|dl|raw|attachment|response-content-disposition)(=|&|$)' then return 'download';end if;
+ if p ~ '[%;]' or p ~ '(^|/)\.{1,2}(/|$)' or p like '%//%' then return 'unknown';end if;
+ if h='github.com' and strpos(split_part(u,'#',1),'?')=0 and p ~ '^/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+(/releases(/(latest|tag/[A-Za-z0-9_.-]+))?)?/?$' then return 'page';end if;
+ if h='www.bilibili.com' and strpos(split_part(u,'#',1),'?')=0 and p ~ '^/video/(BV[0-9A-Za-z]{10}|av[0-9]+)/?$' then return 'page';end if;
  if (h in ('pan.baidu.com','yun.baidu.com','pan.quark.cn','www.123pan.com','123pan.com','alipan.com','www.alipan.com') and p ~ '^/s/[A-Za-z0-9_-]+/?$')
  or (h='drive.google.com' and p ~ '^/file/d/[A-Za-z0-9_-]+/view/?$')
  or (h='mega.nz' and p ~ '^/(file|folder)/[A-Za-z0-9_-]+/?$') then return 'share';end if;
@@ -89,7 +89,7 @@ begin
  select state into d from slf_internal.link_domain_rules where domain=h;
  if d='blocked' then return 'blocked';end if;
  -- Ambiguous paths must never bypass a scoped deny by browser normalization.
- if p ~ '%' or p ~ '(^|/)\.{1,2}(/|$)' or p like '%//%' then return 'pending';end if;
+ if p ~ '[%;]' or p ~ '(^|/)\.{1,2}(/|$)' or p like '%//%' then return 'pending';end if;
  if exists(select 1 from slf_internal.link_scope_rules r where r.domain=h and r.state='blocked' and
    ((r.scope='exact' and (rtrim(slf_internal.link_path(r.target),'/')=rtrim(p,'/') or (h='github.com' and lower(rtrim(slf_internal.link_path(r.target),'/'))=lower(rtrim(p,'/'))))) or (r.scope='path' and (left(p,length(r.target))=r.target or (h='github.com' and lower(left(p,length(r.target)))=lower(r.target)))))) then return 'blocked';end if;
  k:=slf_internal.link_kind(u);if k='redirect' then return 'pending';end if;
