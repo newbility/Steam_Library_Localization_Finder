@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(37);
+select plan(43);
 insert into auth.users(id,aud,role,email) values
  ('00000000-0000-0000-0000-000000000091','authenticated','authenticated','report-owner@example.invalid'),
  ('00000000-0000-0000-0000-000000000092','authenticated','authenticated','report-one@example.invalid'),
@@ -67,5 +67,27 @@ select is(slf_internal.link_kind('https://gitlab.com/user/repo?raw=1'),'download
 select is(slf_internal.link_kind('https://steamcommunity.com/sharedfiles/filedetails/?id=123&next=x'),'redirect','redirect remains blocked/pending');
 select is(slf_internal.link_display('https://pan.baidu.com/s/privateToken?pwd=abcd')->>'subject',null::text,'share token omitted');
 select is(slf_internal.link_display('https://github.com/u/r/releases/download/v1/file.exe')->>'extension','EXE','executable extension preserved');
+
+-- Add eight earlier submissions for this reporter in the disposable test DB:
+-- two existing reports plus eight = daily limit.
+insert into slf_internal.report_cases(target_ref,target_project_id,target_owner_id,appid,language,target_status,priority)
+select gen_random_uuid(),gen_random_uuid(),'00000000-0000-0000-0000-000000000091',7200+i,'zh-CN','published',1 from generate_series(1,8) i;
+insert into slf_internal.report_entries(case_id,reporter_id,reason,description)
+select case_id,'00000000-0000-0000-0000-000000000092','broken','quota fixture' from slf_internal.report_cases where appid between 7201 and 7208;
+select is((select count(*)::int from slf_internal.report_entries where reporter_id='00000000-0000-0000-0000-000000000092'),10,'ten reports today');
+select set_config('test.current_r2',(select report_ref::text from public.slf_community_projects where appid=7102),true);
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000092","role":"authenticated","is_anonymous":false}',true);
+select throws_ok($$select public.slf_report_submit(current_setting('test.current_r2')::uuid,'false_progress','limit')$$,'PT429','Daily report limit reached','eleventh report rejected');
+reset role;
+update slf_internal.report_entries set created_at=now()-interval '2 days' where description='quota fixture';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000092","role":"authenticated","is_anonymous":false}',true);
+select is(public.slf_report_submit(current_setting('test.current_r2')::uuid,'false_progress','new version')->>'accepted','true','new version report allowed after daily window');
+reset role;
+select is((select count(*)::int from slf_internal.report_cases where target_project_id=(select project_id from public.slf_community_projects where appid=7102)),2,'different material versions have separate cases');
+select ok((select visibility from public.slf_community_projects where appid=7102),'new report does not punish target');
+select is((select count(*)::int from slf_internal.link_domain_rules),45,'no default domain rules expanded');
+
 select * from finish();
 rollback;
