@@ -9,8 +9,8 @@
 | V1.0.8 | GitHub 私人云端备份 | Preview 4 实机验收 25/25 通过，正式版 |
 | V1.0.9 | Supabase 基础服务及认证 | 已发布；实机24/24、数据库31/31通过 |
 | V1.1.0 | 社区汉化项目登记 | 正式版；Preview 10 维护者实机确认无其他问题，数据库84项及脚本回归通过 |
-| V1.1.1 | 社区状态查询及筛选 | Preview 1：版本化公共索引、筛选、统计、公开详情及独立查询页；待测试 |
-| V1.1.2 | 社区治理及防恶意占坑 | 待开发 |
+| V1.1.1 | 社区状态查询及筛选 | 正式版；Preview 1 实机反馈无问题，99项数据库测试及12组脚本测试通过 |
+| V1.1.2 | 社区治理及防恶意占坑 | 下一阶段；五轮预览方案已确认 |
 | V1.2.0 | 全面安全验收及正式上线 | 待开发 |
 
 ## V1.0.7 — 本地保护
@@ -53,4 +53,7 @@
 ## 安全红线
 不将管理员密钥、用户私人凭据写入源码或公开索引；不将私人备份传给 Supabase；不向公共 GitHub 仓库提交私人数据；公开授权可撤销，但不能保证第三方历史副本被删除。云端异常不得影响本地核心功能。
 
-验收记录：[V1.0.8](docs/acceptance-v1.0.8.md)、[V1.0.9](docs/acceptance-v1.0.9.md)、[V1.1.0](docs/acceptance-v1.1.0.md)。正式更新基线 V1.1.0。另保留 [local-only](https://github.com/newbility/Steam_Library_Localization_Finder/tree/local-only) 纯本地独立分支，仅进行必要维护，不跟随云端功能。
+验收记录：[V1.0.8](docs/acceptance-v1.0.8.md)、[V1.0.9](docs/acceptance-v1.0.9.md)、[V1.1.0](docs/acceptance-v1.1.0.md)、[V1.1.1](docs/acceptance-v1.1.1.md)。正式更新基线 V1.1.1。另保留 [local-only](https://github.com/newbility/Steam_Library_Localization_Finder/tree/local-only) 纯本地独立分支，仅进行必要维护，不跟随云端功能。
+
+
+V1.1.2 分轮方案见 [治理设计](docs/community-governance-design.md)。
