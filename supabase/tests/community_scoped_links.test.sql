@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(43);
+select plan(58);
 select ok(slf_internal.nickname_valid('小明汉化组'),'Chinese nickname');
 select ok(slf_internal.nickname_valid('官方中文汉化组'),'no broad official keyword ban');
 select ok(not slf_internal.nickname_valid('https://example.com'),'url nickname rejected');
@@ -57,6 +57,37 @@ select throws_ok($$select public.slf_catalog_open_link(current_setting('test.slf
 select is(public.slf_catalog_open_link_v2(current_setting('test.slf_download_ref')::uuid)->>'kind','download','v2 client receives type');
 select throws_ok($$select public.slf_catalog_open_link_v2(current_setting('test.slf_pending_ref')::uuid)$$,'PT404','Link is not currently available','pending cannot resolve');
 select ok(not ((public.slf_catalog_link_details_v2(6101)->'rows'->0) ?| array['release_url','owner_id','project_id']),'no private identity or raw URL in projection');
+reset role;
+
+
+select is(slf_internal.github_release_page('https://github.com/u/r/releases/download/v1/patch.exe'),'https://github.com/u/r/releases/tag/v1','derive canonical GitHub release page');
+select is(slf_internal.github_release_page('https://github.com/u/r/releases/download/v1/patch.exe?download=1#fragment'),'https://github.com/u/r/releases/tag/v1','derived page drops original query and fragment');
+select is(slf_internal.github_release_page('https://github.com/u/r/releases/download/v%2F1/patch.exe'),null::text,'ambiguous encoded release not inferred');
+select is(slf_internal.github_release_page('https://github.com.evil.example/u/r/releases/download/v1/patch.exe'),null::text,'lookalike host not inferred');
+select is(slf_internal.github_release_page('https://github.com/u/r/archive/v1.zip'),null::text,'unrelated archive not inferred');
+select is(slf_internal.link_canonical('https://github.com/u/r#?x=1'),'https://github.com/u/r','fragment cannot become query');
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+select is(public.slf_catalog_link_details_v2(6101)->'rows'->0->>'has_release_page','true','shortcut enabled in public detail');
+select is(public.slf_catalog_link_details_v2(6103)->'rows'->0->>'has_release_page','false','pending shortcut withheld');
+select is(public.slf_catalog_release_page_v2(current_setting('test.slf_download_ref')::uuid)->>'url','https://github.com/u/r/releases/tag/v1','public reference resolves derived page');
+select throws_ok($$select public.slf_catalog_release_page_v2(current_setting('test.slf_pending_ref')::uuid)$$,'PT404','Release page is not currently available','pending reference cannot resolve shortcut');
+reset role;
+insert into slf_internal.link_scope_rules(domain,scope,target,state) values ('github.com','exact','https://github.com/u/r/releases/tag/v1','blocked');
+select is(slf_internal.link_state('https://github.com/U/R/releases/tag/v1'),'blocked','GitHub case alias cannot bypass deny');
+set local role anon;
+select is(public.slf_catalog_link_details_v2(6101)->'rows'->0->>'has_release_page','false','target deny hides shortcut');
+select throws_ok($$select public.slf_catalog_release_page_v2(current_setting('test.slf_download_ref')::uuid)$$,'PT404','Release page is not currently available','target deny enforced on live resolution');
+reset role;
+delete from slf_internal.link_scope_rules where domain='github.com' and scope='exact';
+insert into slf_internal.link_scope_rules(domain,scope,target,state) values ('github.com','exact','https://github.com/u/r/releases/download/v1/patch.exe','blocked');
+set local role anon;
+select throws_ok($$select public.slf_catalog_release_page_v2(current_setting('test.slf_download_ref')::uuid)$$,'PT404','Release page is not currently available','source deny enforced on live resolution');
+reset role;
+delete from slf_internal.link_scope_rules where domain='github.com' and scope='exact';
+update public.slf_community_projects set visibility=false,public_name=null,release_url=null where appid=6101;
+set local role anon;
+select throws_ok($$select public.slf_catalog_release_page_v2(current_setting('test.slf_download_ref')::uuid)$$,'PT404','Release page is not currently available','revoked source reference cannot resolve shortcut');
 reset role;
 
 select * from finish();
