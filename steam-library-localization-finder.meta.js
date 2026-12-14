@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steam 游戏库汉化筛选助手
 // @namespace    https://store.steampowered.com/
-// @version      1.1.1.1
+// @version      1.1.1.2
 // @homepageURL  https://github.com/newbility/Steam_Library_Localization_Finder
 // @supportURL   https://github.com/newbility/Steam_Library_Localization_Finder/issues
 // @updateURL    https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.meta.js
