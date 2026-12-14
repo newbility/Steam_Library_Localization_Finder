@@ -74,8 +74,8 @@ for(const [name,m] of [['userscript',userscript],['standalone catalog',catalog]]
  for(const bad of [{extension:'<script>'},{platform:'x'.repeat(51)},{subject:'bad\ntext'},{type:'page'},{domain_policy:'blocked'}])assert.throws(()=>m.catLinkDetailsV3({...d,rows:[{...row,link_display:{...row.link_display,...bad}}]}));
  assert.throws(()=>m.catLinkDetailsV3({...d,rows:[{...row,report_ref:null}]}));
  assert.deepEqual(m.reportPayload(ref,'malware',' evidence '),{p_ref:ref,p_reason:'malware',p_description:'evidence'});
- for(const args of [[ref,'invalid','x'],[ref,'other',''],[ref,'malware','a'.repeat(1001)],[ref,'malware','a\nb'],['invalid','malware','x']])assert.throws(()=>m.reportPayload(...args));
- assert(m.reportAccepted({accepted:true}));assert.throws(()=>m.reportAccepted({accepted:true,case_id:ref}));
+ for(const args of [[ref,'invalid','x'],[ref,'other',''],[ref,'malware','a'.repeat(1001)],[ref,'malware','a\tb'],['invalid','malware','x']])assert.throws(()=>m.reportPayload(...args));
+ assert.equal(m.reportPayload(ref,'other','line one\r\nline two').p_description,'line one\nline two');assert(m.reportAccepted({accepted:true}));assert.throws(()=>m.reportAccepted({accepted:true,case_id:ref}));
  if(name==='userscript'){assert(m.communityRoute('/rest/v1/rpc/slf_report_submit','POST'));assert(m.communityRoute('/rest/v1/rpc/slf_catalog_link_details_v3','POST'));}
  console.log('PASS: '+name+' structured summary, independent report reference and strict payload');
 }
