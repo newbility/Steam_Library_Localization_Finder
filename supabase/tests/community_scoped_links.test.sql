@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(61);
+select plan(70);
 select ok(slf_internal.nickname_valid('小明汉化组'),'Chinese nickname');
 select ok(slf_internal.nickname_valid('官方中文汉化组'),'no broad official keyword ban');
 select ok(not slf_internal.nickname_valid('https://example.com'),'url nickname rejected');
@@ -94,6 +94,36 @@ reset role;
 select is(slf_internal.link_kind('https://github.com/u/r?raw=1'),'download','download query is forced-warning type');
 select is(slf_internal.link_kind('https://github.com/u/r?other=1'),'unknown','unrecognized query is not silently treated as page');
 select is(slf_internal.link_state('https://github.com/u/r;alias'),'pending','ambiguous path delimiter not exposed');
+
+
+-- Reconstruct a pre-Preview-2 legacy nickname in this rollback-only test.
+-- Replay the migration's backfill statement, then exercise real public and write RPCs.
+alter table public.slf_profiles disable trigger slf_validate_nickname;
+update public.slf_profiles set nickname='https://example.com' where user_id='00000000-0000-0000-0000-000000000081';
+alter table public.slf_profiles enable trigger slf_validate_nickname;
+alter table public.slf_community_projects disable trigger slf_sanitize_nickname;
+update public.slf_community_projects set public_name='https://example.com' where appid=6102;
+alter table public.slf_community_projects enable trigger slf_sanitize_nickname;
+update public.slf_community_projects q set public_name=null
+where q.public_name is not null and exists(select 1 from public.slf_profiles p where p.user_id=q.owner_id and p.identity_mode='nickname' and not slf_internal.nickname_valid(p.nickname));
+select is((select nickname from public.slf_profiles where user_id='00000000-0000-0000-0000-000000000081'),'https://example.com','legacy private nickname retained for correction');
+select ok((select visibility from public.slf_community_projects where appid=6102),'backfill preserves publication visibility');
+select is((select status from public.slf_community_projects where appid=6102),'published','backfill preserves publication status');
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+select is(public.slf_catalog_details(6102)->'rows'->0->>'public_name',null::text,'legacy catalog hides invalid name');
+select is(public.slf_catalog_link_details(6102)->'rows'->0->>'public_name',null::text,'Preview 1 catalog hides invalid name');
+select is(public.slf_catalog_link_details_v2(6102)->'rows'->0->>'public_name',null::text,'Preview 2 catalog hides invalid name');
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000081","role":"authenticated","is_anonymous":false}',true);
+select is(public.slf_sharing_apply(1,null,'[{"appid":6102,"language":"zh-CN","status":"published","choice":"share","release_url":"https://www.bilibili.com/video/BV1vYC2zEEZ8"}]')->>'revision','2','legacy account can update project without changing nickname');
+select is(public.slf_sharing_apply(2,'{"mode":"manual","statuses":[],"identity":"nickname","nickname":"修复昵称"}','[]')->>'revision','3','legacy nickname can be corrected');
+reset role;
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+select is(public.slf_catalog_link_details_v2(6102)->'rows'->0->>'public_name','修复昵称','corrected nickname becomes public');
+reset role;
 
 select * from finish();
 rollback;
