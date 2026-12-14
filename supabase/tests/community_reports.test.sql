@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(43);
+select plan(46);
 insert into auth.users(id,aud,role,email) values
  ('00000000-0000-0000-0000-000000000091','authenticated','authenticated','report-owner@example.invalid'),
  ('00000000-0000-0000-0000-000000000092','authenticated','authenticated','report-one@example.invalid'),
@@ -88,6 +88,18 @@ reset role;
 select is((select count(*)::int from slf_internal.report_cases where target_project_id=(select project_id from public.slf_community_projects where appid=7102)),2,'different material versions have separate cases');
 select ok((select visibility from public.slf_community_projects where appid=7102),'new report does not punish target');
 select is((select count(*)::int from slf_internal.link_domain_rules),45,'no default domain rules expanded');
+
+
+-- A new public registration with an unapproved candidate can be reported,
+-- but its private candidate URL is not copied into the case snapshot.
+update public.slf_community_projects set visibility=true,release_url='https://example.com/private-secret' where appid=7103;
+select set_config('test.current_r3',(select report_ref::text from public.slf_community_projects where appid=7103),true);
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000093","role":"authenticated","is_anonymous":false}',true);
+select is(public.slf_report_submit(current_setting('test.current_r3')::uuid,'other','line one'||chr(13)||chr(10)||'line two')->>'accepted','true','multiline evidence accepted');
+reset role;
+select is((select target_release_url from slf_internal.report_cases where target_ref=current_setting('test.current_r3')::uuid),null::text,'nonpublic candidate URL not copied to report case');
+select is((select description from slf_internal.report_entries e join slf_internal.report_cases c using(case_id) where c.target_ref=current_setting('test.current_r3')::uuid),'line one'||chr(10)||'line two','multiline evidence normalized');
 
 select * from finish();
 rollback;
