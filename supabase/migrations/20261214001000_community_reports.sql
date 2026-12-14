@@ -176,7 +176,7 @@ language sql stable security invoker set search_path='' as $$
  case when link_state in ('allow','risk') then slf_internal.link_host(release_url) else null end as link_domain,
  case when link_state in ('allow','risk') then link_ref else null end as link_ref,
  case when link_state in ('allow','risk') then slf_internal.link_kind(release_url) else null end as link_kind,
- case when link_state in ('allow','risk') then slf_internal.link_summary(release_url) else null end as link_summary,
+ case when link_state in ('allow','risk') then '查看完整地址' else null end as link_summary,
  case when link_state in ('allow','risk') then slf_internal.github_release_page(release_url) is not null else false end as has_release_page,
  case when link_state in ('allow','risk') then slf_internal.link_display(release_url) else null end as link_display
  from page limit 100
