@@ -28,11 +28,11 @@ console.log('PASS: '+name+' exact domain policy, blocked/pending projection, URL
 
 for(const [name,m] of [['userscript',userscript],['standalone catalog',catalog]]){
  const ref='00000000-0000-0000-0000-000000000123';
- const row={language:'zh-CN',status:'published',public_name:null,has_link:true,confirmed_at:new Date().toISOString(),link_state:'risk',link_domain:'github.com',link_ref:ref,link_kind:'download',link_summary:'/user/repo/releases/download/v1/patch.exe'};
+ const row={language:'zh-CN',status:'published',public_name:null,has_link:true,confirmed_at:new Date().toISOString(),link_state:'risk',link_domain:'github.com',link_ref:ref,link_kind:'download',link_summary:'/user/repo/releases/download/v1/patch.exe',has_release_page:true};
  const data={version:'1',more:false,rows:[row]};
  assert.equal(m.catLinkDetailsV2(data).rows[0].link_kind,'download');
  for(const state of ['pending','blocked','none']){
-  const hidden={...row,has_link:state!=='none',link_state:state,link_domain:null,link_ref:null,link_kind:null,link_summary:null};
+  const hidden={...row,has_link:state!=='none',link_state:state,link_domain:null,link_ref:null,link_kind:null,link_summary:null,has_release_page:false};
   assert.equal(m.catLinkDetailsV2({...data,rows:[hidden]}).rows[0].link_summary,null);
   assert.throws(()=>m.catLinkDetailsV2({...data,rows:[{...hidden,link_summary:'secret'}]}));
  }
@@ -45,4 +45,18 @@ for(const [name,m] of [['userscript',userscript],['standalone catalog',catalog]]
  for(const n of ['小明汉化组','newbility','汉化组_01','官方中文汉化组'])assert(m.nicknameValid(n),n);
  for(const n of ['','https://example.com','example.com','www.example.com','管理员','官方管理员','Ａｄｍｉｎ','a\u200bb','<script>','x'.repeat(31)])assert(!m.nicknameValid(n),n);
  console.log('PASS: '+name+' Preview 2 summary validation, forced warnings and nickname rules');
+}
+
+for(const [name,m] of [['userscript',userscript],['standalone catalog',catalog]]){
+ const valid={domain:'github.com',state:'allow',kind:'page',url:'https://github.com/user/project/releases/tag/v1.0'};
+ assert.equal(m.resolvedReleasePage(valid).url,valid.url);
+ for(const url of ['https://github.com.evil.example/user/project/releases/tag/v1','https://github.com/user/project/releases/download/v1/file.exe','https://github.com/user/project/releases/tag/v1?next=x','https://github.com/user/project/releases/tag/v1#x','https://github.com/user/../releases/tag/v1','https://github.com/user/project/releases/tag/%2e%2e'])assert.throws(()=>m.resolvedReleasePage({...valid,url}),url);
+ assert.throws(()=>m.resolvedReleasePage({...valid,state:'blocked'}));
+ assert.throws(()=>m.resolvedReleasePage({...valid,kind:'download'}));
+ const row={language:'zh-CN',status:'published',public_name:null,has_link:true,confirmed_at:new Date().toISOString(),link_state:'risk',link_domain:'github.com',link_ref:'00000000-0000-0000-0000-000000000123',link_kind:'download',link_summary:'/user/project/releases/download/v1/patch.exe',has_release_page:true};
+ const data={version:'1',more:false,rows:[row]};
+ assert(m.catLinkDetailsV2(data).rows[0].has_release_page);
+ for(const bad of [{has_release_page:'true'},{link_kind:'page'},{link_domain:'gitlab.com'},{link_state:'pending',link_domain:null,link_ref:null,link_kind:null,link_summary:null}])assert.throws(()=>m.catLinkDetailsV2({...data,rows:[{...row,...bad}]}));
+ if(name==='userscript')assert(m.communityRoute('/rest/v1/rpc/slf_catalog_release_page_v2','POST'));
+ console.log('PASS: '+name+' validates derived release page and shortcut metadata');
 }
