@@ -24,3 +24,25 @@ for(const state of ['allow','risk']){
 }
 console.log('PASS: '+name+' exact domain policy, blocked/pending projection, URL revalidation, visitor warning preferences');
 }
+
+
+for(const [name,m] of [['userscript',userscript],['standalone catalog',catalog]]){
+ const ref='00000000-0000-0000-0000-000000000123';
+ const row={language:'zh-CN',status:'published',public_name:null,has_link:true,confirmed_at:new Date().toISOString(),link_state:'risk',link_domain:'github.com',link_ref:ref,link_kind:'download',link_summary:'/user/repo/releases/download/v1/patch.exe'};
+ const data={version:'1',more:false,rows:[row]};
+ assert.equal(m.catLinkDetailsV2(data).rows[0].link_kind,'download');
+ for(const state of ['pending','blocked','none']){
+  const hidden={...row,has_link:state!=='none',link_state:state,link_domain:null,link_ref:null,link_kind:null,link_summary:null};
+  assert.equal(m.catLinkDetailsV2({...data,rows:[hidden]}).rows[0].link_summary,null);
+  assert.throws(()=>m.catLinkDetailsV2({...data,rows:[{...hidden,link_summary:'secret'}]}));
+ }
+ assert.throws(()=>m.catLinkDetailsV2({...data,rows:[{...row,link_kind:'unexpected'}]}));
+ assert.throws(()=>m.catLinkDetailsV2({...data,rows:[{...row,link_summary:'x'.repeat(98)}]}));
+ for(const kind of ['download','unknown'])for(const mode of ['always','once','never']){
+  const link=m.resolvedLinkV2({domain:'github.com',state:'risk',url:'https://github.com/u/r/releases/download/v1/file.exe',kind});
+  assert(m.visitorNeedsWarning(link,m.cleanVisitorPref({mode,seen:['github.com']})));
+ }
+ for(const n of ['小明汉化组','newbility','汉化组_01','官方中文汉化组'])assert(m.nicknameValid(n),n);
+ for(const n of ['','https://example.com','example.com','www.example.com','管理员','官方管理员','Ａｄｍｉｎ','a\u200bb','<script>','x'.repeat(31)])assert(!m.nicknameValid(n),n);
+ console.log('PASS: '+name+' Preview 2 summary validation, forced warnings and nickname rules');
+}
