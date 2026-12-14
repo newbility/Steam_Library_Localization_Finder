@@ -145,6 +145,38 @@ $$;
 revoke all on function public.slf_link_classify_v2(text) from public,anon,authenticated;
 grant execute on function public.slf_link_classify_v2(text) to authenticated;
 
+-- Derive only the canonical GitHub release-tag page from a narrowly parsed
+-- release asset path. Both the original and derived destination must be public.
+create function slf_internal.github_release_page(u text) returns text
+language plpgsql stable security invoker set search_path='' as $$
+declare m text[]; dest text;
+begin
+ if slf_internal.link_host(u) is distinct from 'github.com' or slf_internal.link_kind(u) is distinct from 'download' or slf_internal.link_state(u) not in ('allow','risk') then return null;end if;
+ m:=regexp_match(slf_internal.link_path(u),'^/([A-Za-z0-9][A-Za-z0-9-]{0,38})/([A-Za-z0-9_.-]+)/releases/download/([A-Za-z0-9][A-Za-z0-9_.-]*)/([A-Za-z0-9_.-]+)$');
+ if m is null or m[2] in ('.','..') or m[4] in ('.','..') then return null;end if;
+ dest:='https://github.com/'||m[1]||'/'||m[2]||'/releases/tag/'||m[3];
+ if slf_internal.link_kind(dest)='page' and slf_internal.link_state(dest) in ('allow','risk') then return dest;end if;
+ return null;
+end;
+$$;
+revoke all on function slf_internal.github_release_page(text) from public,anon,authenticated;
+create function public.slf_catalog_release_page_v2(p_ref uuid) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare dest text;
+begin
+ if p_ref is null then raise sqlstate 'PT400' using message='Invalid link reference';end if;
+ perform slf_internal.catalog_quota();
+ select slf_internal.github_release_page(q.release_url) into dest
+ from public.slf_community_projects q join public.slf_profiles p on p.user_id=q.owner_id
+ where q.link_ref=p_ref and q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version
+ and q.status in ('planned','translating','testing','completed','published');
+ if dest is null then raise sqlstate 'PT404' using message='Release page is not currently available';end if;
+ return jsonb_build_object('state',slf_internal.link_state(dest),'domain','github.com','kind','page','url',dest);
+end;
+$$;
+revoke all on function public.slf_catalog_release_page_v2(uuid) from public,anon,authenticated;
+grant execute on function public.slf_catalog_release_page_v2(uuid) to anon,authenticated;
+
 create function slf_internal.catalog_link_details_v2(p_appid bigint,p_language text,p_offset integer) returns jsonb
 language sql stable security invoker set search_path='' as $$
  with gen as (select version::text as v from slf_internal.catalog_generation where id),
@@ -160,7 +192,8 @@ language sql stable security invoker set search_path='' as $$
  case when link_state in ('allow','risk') then slf_internal.link_host(release_url) else null end as link_domain,
  case when link_state in ('allow','risk') then link_ref else null end as link_ref,
  case when link_state in ('allow','risk') then slf_internal.link_kind(release_url) else null end as link_kind,
- case when link_state in ('allow','risk') then slf_internal.link_summary(release_url) else null end as link_summary
+ case when link_state in ('allow','risk') then slf_internal.link_summary(release_url) else null end as link_summary,
+ case when link_state in ('allow','risk') then slf_internal.github_release_page(release_url) is not null else false end as has_release_page
  from page limit 100
  )
  select jsonb_build_object('version',gen.v,'more',(select count(*)>100 from page),
