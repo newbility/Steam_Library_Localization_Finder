@@ -1,5 +1,7 @@
 # V1.1.2 社区治理中心操作手册
 
+Steam 游戏汉化综合助手（Steam Localization Hub）
+
 ## 登录与角色
 正式地址为 https://newbility.github.io/Steam_Library_Localization_Finder/admin/ ，本机验收 http://localhost:18765/admin/ 。仅预先授权的稳定 GitHub 数字 ID 可操作。管理会话仅保留在当前网页内存，刷新需重新登录。不要把 service_role、数据库密码、OAuth secret 填入网页或源码。
 
