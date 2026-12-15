@@ -7,6 +7,7 @@ on:
       - '*.meta.js'
       - 'tests/**'
       - 'docs/community/**'
+      - 'docs/admin/**'
       - '.github/workflows/release.yml'
   pull_request:
     branches: [main]
@@ -39,6 +40,8 @@ jobs:
       - run: node --check docs/community/catalog.js
       - run: node tests/test_catalog_page.js
       - run: node tests/test_link_governance.js
+      - run: node --check docs/admin/admin.js
+      - run: node tests/test_admin.js
   release:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
