@@ -33,3 +33,11 @@
 ## V1.1.1 公共查询
 
 仅管理员对已有 V1.1.0 数据库执行尚未应用的 `20261213000700_public_catalog.sql`。普通用户无需执行 SQL。新接口为受控匿名只读分页及详情接口，不返回其他用户的链接地址或私人标识。数据库 CI 99 项通过；独立查询网页随 main/docs 发布。
+
+## V1.1.2 社区治理（正式发布准备）
+
+已有 V1.1.1 数据库按文件名顺序执行尚未部署的第8至16份迁移；新项目按顺序执行全部迁移。维护者已确认本项目第1至15份完成，第16份是最终审计新增的历史处罚权限保护，最终 CI 通过后仅需备份并补充执行第16份。普通使用者不执行 SQL，不应从客户端取得私密服务密钥。
+
+生产 GitHub Pages 来源为 main/docs。除原油猴认证回调地址外，Supabase Redirect URLs 精确加入 https://newbility.github.io/Steam_Library_Localization_Finder/admin/ ；本地维护者测试可加入 http://localhost:18765/admin/ 。仅授权管理角色能使用治理 RPC，不依靠隐藏网页限制权限。保留原 OAuth provider callback，不扩大通配范围。发布后分别核对公开页、管理页和油猴登录；禁止在生产真实用户上测试处罚。
+
+相关文档：[使用说明](community-user-guide.md)、[管理手册](community-admin-guide.md)、[隐私与数据说明](privacy.md)、[最终审计](final-audit-v1.1.2.md)。数据库配额在事务内计数，失败事务会回滚计数；匿名共享配额不等于逐IP网关限流。实际云服务配置和日志、备份、恢复及容量应由维护者另行核对。
