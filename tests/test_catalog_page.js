@@ -55,6 +55,7 @@ console.log('PASS: public name metadata, search, cover whitelist, modal and cach
  const direct=mock();assert.equal(await m.openCommunityTab(direct),'requested');assert.deepEqual(direct.calls,['resolve',['open',link.url]]);
  const risk=mock();assert.equal(await m.openCommunityTab({...risk,needsWarning:()=>true}),'confirmation');assert.deepEqual(risk.calls,['resolve',['confirm',link.url,true]]);
  const expired=mock();assert.equal(await m.openCommunityTab({...expired,hasActivation:()=>false}),'confirmation');assert.deepEqual(expired.calls,['resolve',['confirm',link.url,false]]);
+ const slow=mock();let tick=0;assert.equal(await m.openCommunityTab({...slow,now:()=>tick++?3000:0}),'confirmation');assert.deepEqual(slow.calls,['resolve',['confirm',link.url,false]]);
  const stale=mock();assert.equal(await m.openCommunityTab({...stale,active:()=>false}),'stale');assert.deepEqual(stale.calls,['resolve']);
  const failed=mock();await assert.rejects(m.openCommunityTab({...failed,resolve:async()=>{throw Error('blocked link');}}),/blocked link/);assert.deepEqual(failed.calls,[]);
  const calls=[],doc={body:{append(a){calls.push('append');}},createElement(tag){assert.equal(tag,'a');return {click(){assert.equal(this.target,'_blank');assert.equal(this.rel,'noopener noreferrer');assert.equal(this.referrerPolicy,'no-referrer');calls.push(this.href);},remove(){calls.push('remove');}};}};
