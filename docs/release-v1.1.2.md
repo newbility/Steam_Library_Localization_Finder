@@ -1,4 +1,12 @@
-## Steam 游戏库汉化筛选助手 V1.1.2
+## Steam 游戏汉化综合助手 V1.1.2
+
+Steam Localization Hub
+
+**游戏库汉化筛选 · 汉化项目管理 · 汉化社区**
+
+发现值得汉化的游戏，管理自己的汉化计划，共享社区汉化成果。
+
+原名「Steam 游戏库汉化筛选助手」；对外品牌更新，不改变脚本安装身份、更新地址或历史数据标识。
 
 [![安装](https://img.shields.io/badge/安装-在线页-2677aa?logo=steam)](https://newbility.github.io/Steam_Library_Localization_Finder/)
 [![社区](https://img.shields.io/badge/社区-汉化查询-208b7b)](https://newbility.github.io/Steam_Library_Localization_Finder/community/)
