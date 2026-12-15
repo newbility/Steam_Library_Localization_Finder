@@ -94,3 +94,20 @@ for(const [name,m] of [['userscript',userscript],['standalone catalog',catalog]]
  assert(!m.communityRoute('/rest/v1/rpc/slf_admin_sanction_issue','POST'));
  console.log('PASS: private governance inbox and appeal validation; user client has no administrator RPCs');
 }
+
+
+{
+ const m=userscript,id='00000000-0000-0000-0000-000000000321',time='2026-12-15T02:00:00Z',due='2026-12-22T02:00:00Z',suspend='2026-12-29T02:00:00Z';
+ const data={unread:1,active_games:49,notices:[{notice_id:id,kind:'issued',created_at:time}],progress:[{appid:123,language:'zh-CN',status:'planned',state:'soon',due_at:due,suspend_at:suspend}]};
+ assert.deepEqual(m.noticeSummary(data),data);const first=m.noticeEventDelta([],data);assert.equal(first.fresh.length,2);
+ assert.deepEqual(m.noticeEventDelta(first.seen,data).fresh,[]);
+ const later={...data,progress:[{...data.progress[0],state:'due'}]};assert.equal(m.noticeEventDelta(first.seen,later).fresh.length,1);
+ const same={...data,progress:[{...data.progress[0],due_at:'2026-12-22T10:00:00+08:00'}]};assert.deepEqual(m.noticeEventDelta(first.seen,same).fresh,[]);
+ assert.equal(m.progressActiveGames([{appid:1,visible:true,status:'planned'},{appid:1,visible:true,status:'testing'},{appid:2,visible:true,status:'published'},{appid:3,visible:false,status:'planned'}]),1);
+ for(const bad of [{...data,unread:-1},{...data,progress:[{...data.progress[0],state:'invalid'}]},{...data,notices:[{...data.notices[0],notice_id:'bad'}]}])assert.throws(()=>m.noticeSummary(bad));
+ for(const endpoint of ['slf_my_notice_summary','slf_progress_confirm','slf_sharing_apply_v2'])assert(m.communityRoute('/rest/v1/rpc/'+endpoint,'POST'));
+ const state={mode:'auto',statuses:['planned','translating'],link_policy:'none',projects:[{appid:123,language:'zh-CN',status:'planned',choice:'inherit',visible:false,progress_state:'suspended'}]};
+ assert.deepEqual(m.sharingAutoEntries(state,['123'],{'123':{status:'汉化中'}},'zh-CN'),[]);
+ assert.deepEqual(m.sharingPreview({'123':{status:'汉化中'}},state,{mode:'auto',statuses:['planned','translating'],link_policy:'none'},'zh-CN'),[]);
+ console.log('PASS: private notification summary, deduplicated progress events and no automatic restoration');
+}
