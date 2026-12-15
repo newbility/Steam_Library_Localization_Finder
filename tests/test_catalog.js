@@ -2,10 +2,11 @@ const assert=require('node:assert/strict'),m=require('../steam-library-localizat
 const r=(appid,language,status='published')=>({appid,language,planned:0,translating:0,testing:0,completed:0,published:0,[status]:1});
 const rows=[r(1,'zh-CN','translating'),r(1,'zh-TW'),r(2,'zh-CN')],snap={version:'1',checked:Date.now(),rows},map=m.catMap(snap);
 assert.equal(m.catStatus(1,'all',map,snap).count,2);
-assert.equal(m.catStatus(1,'zh-CN',map,snap).counts.published,0);
+assert.equal(m.catStatus(1,'zh-CN',map,snap).counts.completed,0);
 assert(m.catPass(1,{community:'translating',communityLang:'zh-CN'},map,snap));
 assert(!m.catPass(1,{community:'published',communityLang:'zh-CN'},map,snap));
 assert(m.catPass(3,{community:'none'},map,snap));
+assert(m.catPass(1,{community:'completed',communityLang:'zh-TW'},map,snap));
 assert(!m.catPass(3,{community:'none'},map,null));
 assert(!m.catPass(3,{community:'none'},map,snap,true));
 assert(m.catPass(3,{community:'stale'},map,snap,true));

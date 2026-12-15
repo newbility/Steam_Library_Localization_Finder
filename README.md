@@ -31,7 +31,7 @@ Steam Localization Hub
 
 ## 安装与自动更新
 
-### 最新正式版 V1.1.2（推荐）
+### 最新正式版 V1.1.3（推荐）
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 浏览器扩展。
 2. 二选一：[GitHub 安装 / 更新正式版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js) 或 [Greasy Fork 安装](https://greasyfork.org/zh-CN/scripts/611026)。
@@ -51,11 +51,15 @@ Steam Localization Hub
 - 合并个人与家庭游戏库，按 AppID 去重；保留正式游戏及 Mod，排除 DLC、试玩版、软件和工具等。
 - 官方语言、汉化补丁、来源、评价、发行日期、标签等组合筛选（标签空格分隔、支持引号短语；支持语言弹窗多选，筛选区可折叠）；默认无简中、无繁中、汉化索引未收录、未处理，不限其他语言。
 - 名称及封面悬停预览、静音视频和截图；紧凑双栏，媒体缓存 7 天，批量同步期间使用已有缓存。
-- 待汉化、汉化中、待测试、已完成、已发布、已忽略等状态，备注及项目链接，CSV 导出、JSON 备份。
+- 未处理、待汉化、汉化中、待测试、已完成、已忽略六种状态，备注及项目链接，CSV 导出、JSON 备份。
 - 本地 IndexedDB 缓存。游戏库打开时同步，正常商店信息缓存 7 天，失败按分类退避；汉化索引打开时及面板开启期间每 30 分钟检查。
 - 汉化索引使用 [steam-patch-badge](https://github.com/lanlanLZ/steam-patch-badge) 的在线数据，源自 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)，支持多源切换。索引未收录不等于不存在补丁，语言未知不等于无中文。
 
-## 实际界面截图（V1.1.2）
+## V1.1.3 状态合并
+
+原「已发布」统一显示为「已完成」，链接仍独立保留。社区按钮默认显示最高进度，筛选特定状态时显示该状态及数量；悬停查看全部统计，点击查看逐条登记。既有共享授权不自动扩大，无需执行 SQL。详见 [验收记录](docs/acceptance-v1.1.3-preview1.md)。
+
+## 实际界面截图（V1.1.2，部分状态文字已调整）
 
 完整操作步骤见 **[图文使用教程](docs/tutorial.md)**，私人备份配置见 **[GitHub 私人云端备份图文教程](docs/private-cloud-backup-guide.md)**。
 
