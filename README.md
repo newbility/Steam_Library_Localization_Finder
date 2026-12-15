@@ -1,8 +1,26 @@
+<div align="center">
+
 # Steam 游戏库汉化筛选助手
 
-Steam Library Localization Finder · V1.1.2
+Steam Library Localization Finder
 
-将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
+合并个人与家庭共享库，寻找无官方中文、未收录汉化补丁的游戏。
+
+[![构建测试](https://github.com/newbility/Steam_Library_Localization_Finder/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/newbility/Steam_Library_Localization_Finder/actions/workflows/release.yml)
+[![最新版本](https://img.shields.io/github/v/release/newbility/Steam_Library_Localization_Finder?label=%E7%89%88%E6%9C%AC)](https://github.com/newbility/Steam_Library_Localization_Finder/releases/latest)
+[![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](LICENSE)
+
+[![安装](https://img.shields.io/badge/%E5%AE%89%E8%A3%85-%E5%9C%A8%E7%BA%BF%E9%A1%B5-2677aa?logo=steam&logoColor=white)](https://newbility.github.io/Steam_Library_Localization_Finder/)
+[![社区](https://img.shields.io/badge/%E7%A4%BE%E5%8C%BA-%E6%B1%89%E5%8C%96%E6%9F%A5%E8%AF%A2-208b7b)](https://newbility.github.io/Steam_Library_Localization_Finder/community/)
+[![教程](https://img.shields.io/badge/%E6%95%99%E7%A8%8B-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E-406b9b)](docs/community-user-guide.md)
+[![更新](https://img.shields.io/badge/%E6%9B%B4%E6%96%B0-%E6%97%A5%E5%BF%97-64748b?logo=git&logoColor=white)](CHANGELOG.md)
+[![问题](https://img.shields.io/badge/%E9%97%AE%E9%A2%98-%E5%8F%8D%E9%A6%88-8250df?logo=github&logoColor=white)](https://github.com/newbility/Steam_Library_Localization_Finder/issues)
+
+[安装与更新](#安装与自动更新) · [功能](#功能) · [界面截图](#实际界面截图v105) · [社区使用说明](docs/community-user-guide.md) · [隐私与数据](docs/privacy.md)
+
+</div>
+
+---
 
 ## 安装与自动更新
 
