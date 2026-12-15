@@ -26,3 +26,8 @@ html{scrollbar-gutter:stable}body:has(#detail[open]){overflow:hidden}
 #detail .visitor-preference span{flex:none}
 #detail .visitor-preference select{font:inherit;min-width:0;max-width:100%;width:320px;line-height:1.5}
 @media(max-width:480px){#detail .visitor-preference select{width:100%}}
+
+#linkConfirm{width:min(600px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:#203043;color:#dbe6ef;border:1px solid #788fa4;border-radius:9px;padding:22px;font:inherit;box-shadow:0 12px 60px #0008}
+#linkConfirm::backdrop{background:rgba(5,12,20,.72)}
+#linkConfirmText{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#linkConfirm .line{justify-content:flex-end}
