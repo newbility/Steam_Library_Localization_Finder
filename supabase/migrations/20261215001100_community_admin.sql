@@ -62,7 +62,7 @@ begin
  return jsonb_build_object('high',(select count(*) from slf_internal.report_cases where state='pending' and priority=3),
  'normal',(select count(*) from slf_internal.report_cases where state='pending' and priority<3),
  'closed',(select count(*) from slf_internal.report_cases where state<>'pending'),
- 'unknown_domains',(select count(distinct slf_internal.link_host(q.release_url)) from public.slf_community_projects q join public.slf_profiles p on p.user_id=q.owner_id where q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version and slf_internal.link_state(q.release_url)='pending'));
+ 'unknown_domains',(select count(distinct slf_internal.link_host(q.release_url)) from public.slf_community_projects q join public.slf_profiles p on p.user_id=q.owner_id where q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version and q.status in ('planned','translating','testing','completed','published') and slf_internal.link_state(q.release_url)='pending'));
 end;
 $$;
 create function public.slf_admin_cases(p_state text default 'pending',p_offset integer default 0) returns jsonb
@@ -102,19 +102,24 @@ $$;
 create function public.slf_admin_case_review(p_case uuid,p_action text,p_reason text) returns jsonb
 language plpgsql volatile security definer set search_path='' as $$
 declare g text:=slf_internal.admin_require(array['superadmin','admin','reviewer']);c slf_internal.report_cases%rowtype;
- r text:=slf_internal.admin_reason(p_reason); dest text;
+ r text:=slf_internal.admin_reason(p_reason); dest text; prior jsonb; actor_role text; target_role text;
 begin
  if p_action is null or p_action not in ('resolve','dismiss','block_link') then raise sqlstate 'PT400' using message='Invalid review action';end if;
  c:=slf_internal.admin_case(p_case);
  if c.state<>'pending' then raise sqlstate 'PT409' using message='Case already closed';end if;
  if p_action='block_link' then
-   if not exists(select 1 from slf_internal.admin_roles where github_id=g and role in ('superadmin','admin')) then raise sqlstate '42501' using message='Administrator permission required';end if;
-   if c.target_release_url is null or not exists(select 1 from public.slf_community_projects q join public.slf_profiles p on p.user_id=q.owner_id where q.report_ref=c.target_ref and q.release_url=c.target_release_url and q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version) then raise sqlstate 'PT409' using message='Original link no longer current';end if;
+   select role into actor_role from slf_internal.admin_roles where github_id=g;
+   if actor_role not in ('superadmin','admin') then raise sqlstate '42501' using message='Administrator permission required';end if;
+   select a.role into target_role from slf_internal.admin_roles a join auth.identities i on i.provider='github' and i.provider_id=a.github_id where i.user_id=c.target_owner_id;
+   if target_role='superadmin' or (target_role='admin' and actor_role='admin') then raise sqlstate '42501' using message='Higher or equal administrator requires independent review';end if;
+   perform 1 from public.slf_community_projects q join public.slf_profiles p on p.user_id=q.owner_id where q.report_ref=c.target_ref and q.release_url=c.target_release_url and q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version and q.status in ('planned','translating','testing','completed','published') for share of q,p;
+   if c.target_release_url is null or not found then raise sqlstate 'PT409' using message='Original link no longer current';end if;
    dest:=slf_internal.link_canonical(c.target_release_url);
    if dest is null then raise sqlstate 'PT400' using message='Invalid link';end if;
+   select to_jsonb(t) into prior from slf_internal.link_scope_rules t where t.domain=slf_internal.link_host(dest) and t.scope='exact' and t.target=dest;
    insert into slf_internal.link_scope_rules(domain,scope,target,state) values(slf_internal.link_host(dest),'exact',dest,'blocked')
    on conflict(domain,scope,target) do update set state='blocked',shape='prefix';
-   insert into slf_internal.admin_audit(actor_github_id,action,target,reason,after_data) values(g,'emergency_block',dest,r,jsonb_build_object('state','blocked','case_id',p_case));
+   insert into slf_internal.admin_audit(actor_github_id,action,target,reason,before_data,after_data) values(g,'emergency_block',dest,r,prior,jsonb_build_object('state','blocked','case_id',p_case));
  end if;
  update slf_internal.report_cases set state=case when p_action='dismiss' then 'dismissed' else 'resolved' end,reviewed_at=now(),reviewed_by=g,review_reason=r where case_id=p_case;
  insert into slf_internal.admin_audit(actor_github_id,action,target,reason,before_data,after_data) values(g,'case_'||p_action,p_case::text,r,jsonb_build_object('state','pending'),jsonb_build_object('state',case when p_action='dismiss' then 'dismissed' else 'resolved' end));
@@ -130,7 +135,7 @@ begin
  return coalesce((select jsonb_agg(to_jsonb(t)) from (
  select slf_internal.link_host(q.release_url) domain,count(*) registrations,count(distinct q.owner_id) users
  from public.slf_community_projects q join public.slf_profiles p on p.user_id=q.owner_id
- where q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version and slf_internal.link_state(q.release_url)='pending' and slf_internal.link_host(q.release_url) is not null
+ where q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version and q.status in ('planned','translating','testing','completed','published') and slf_internal.link_state(q.release_url)='pending' and slf_internal.link_host(q.release_url) is not null
  group by 1 order by count(*) desc,1 offset p_offset limit 50)t),'[]'::jsonb);
 end;
 $$;
@@ -164,7 +169,7 @@ begin
  perform slf_internal.admin_rule_validate(p_domain,p_scope,p_target,p_shape,p_state);
  return jsonb_build_object('candidate_count',(select count(*) from public.slf_community_projects q join public.slf_profiles p on p.user_id=q.owner_id
  where q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version
- and slf_internal.link_host(q.release_url)=p_domain and (p_scope='domain'
+ and q.status in ('planned','translating','testing','completed','published') and slf_internal.link_host(q.release_url)=p_domain and (p_scope='domain'
  or (p_scope='exact' and rtrim(lower(slf_internal.link_path(q.release_url)),'/')=rtrim(lower(slf_internal.link_path(p_target)),'/'))
  or (p_scope='path' and lower(left(slf_internal.link_path(q.release_url),length(p_target)))=lower(p_target)))));
 end;
