@@ -79,3 +79,18 @@ for(const [name,m] of [['userscript',userscript],['standalone catalog',catalog]]
  if(name==='userscript'){assert(m.communityRoute('/rest/v1/rpc/slf_report_submit','POST'));assert(m.communityRoute('/rest/v1/rpc/slf_catalog_link_details_v3','POST'));}
  console.log('PASS: '+name+' structured summary, independent report reference and strict payload');
 }
+
+
+{
+ const m=userscript,id='00000000-0000-0000-0000-000000000321',time='2026-12-15T02:00:00Z';
+ const sanction={sanction_id:id,scope:'link',reason:'测试',state:'active',issued_at:time,ends_at:'2026-12-22T02:00:00Z',lifted_at:null,lift_reason:null,appeal_id:null,appeal_state:null,appeal_statement:null,decision_reason:null,decided_at:null};
+ const data={unread:1,active:[{scope:'link',ends_at:sanction.ends_at}],sanctions:[sanction],notices:[{notice_id:id,sanction_id:id,kind:'issued',message:'测试',created_at:time,read_at:null}]};
+ assert.deepEqual(m.governanceData(data),data);
+ for(const bad of [{...data,unread:-1},{...data,active:[{scope:'warning',ends_at:null}]},{...data,sanctions:[{...sanction,scope:'invalid'}]},{...data,sanctions:[{...sanction,issued_at:'invalid'}]},{...data,notices:[{...data.notices[0],notice_id:'bad'}]}])assert.throws(()=>m.governanceData(bad));
+ assert.deepEqual(m.appealPayload(id,' line one\r\nline two '),{p_sanction:id,p_statement:'line one\nline two'});
+ for(const args of [[id,''],[id,'a'.repeat(1001)],['bad','reason'],[id,'a\tb']])assert.throws(()=>m.appealPayload(...args));
+ assert(m.governanceAccepted({ok:true}));assert.throws(()=>m.governanceAccepted({ok:false}));
+ for(const endpoint of ['slf_my_governance','slf_my_notice_read','slf_my_appeal'])assert(m.communityRoute('/rest/v1/rpc/'+endpoint,'POST'));
+ assert(!m.communityRoute('/rest/v1/rpc/slf_admin_sanction_issue','POST'));
+ console.log('PASS: private governance inbox and appeal validation; user client has no administrator RPCs');
+}
