@@ -52,15 +52,75 @@ function sanctionOptions(role,linked){if(!Object.hasOwn(ROLES,role)||role==='rev
 function sanctionPayload(role,caseId,githubId,scope,days,reason){const linked=!!caseId;if(linked===!!githubId||linked&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(caseId)||!linked&&!/^[1-9][0-9]{0,19}$/.test(githubId||'')||!sanctionOptions(role,linked).some(([k])=>k===scope))throw Error('处罚对象或类型无效');const limit=role==='reviewer'?1:role==='admin'?30:365;let n=null;if(scope!=='warning'){if(days==='permanent'){if(role!=='superadmin'||scope!=='community')throw Error('仅超级管理员可永久暂停社区功能');}else{if(!/^[1-9]\d*$/.test(String(days))||Number(days)>limit)throw Error('当前角色允许的期限为1–'+limit+'天');n=Number(days);}}return {p_case:caseId||null,p_github_id:githubId||null,p_scope:scope,p_days:n,p_reason:checkedRuleReason(reason)};}
 function sanctionEffect(k){return ({warning:'只通知，不限制社区功能。',report:'禁止提交新举报，仍可撤销登记和申诉。',link:'移除该账号现有公开链接，保留汉化状态。解除后须重新明确授权链接。',registration:'禁止新增及重新公开登记，已有公开状态可以更新或撤销。',community:'暂停共享和举报，隐藏该账号全部登记并清除公开链接；解除后需重新授权。私人记录及备份不受影响。'})[k]||'';}
 
-async function request(path,body,access,fetcher=fetch){if(!adminRoute(path))throw Error('拒绝未授权接口');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const headers={apikey:KEY,'Content-Type':'application/json',Accept:'application/json'};if(access)headers.Authorization='Bearer '+access;const res=await fetcher(URL_BASE+path,{method:'POST',headers,body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});if(!res.ok){let message='服务请求失败 HTTP '+res.status;try{const e=await res.json();if(typeof e.message==='string')message=e.message.slice(0,300);}catch{}const e=Error(message);e.status=res.status;throw e;}if(res.status===204)return null;const t=await res.text();if(t.length>2000000)throw Error('响应超过限制');return t?JSON.parse(t):null;}finally{clearTimeout(timer);}}
-if(typeof module==='object'&&module.exports){module.exports={adminRoute,readIdentity,can,rulePayload,request,callbackURL,filterRules,ruleCounts,loadRuleBatch,ruleRows,beijingTime,auditSummary,supportsVideoShape,checkedRuleImpact,checkedRuleReason,prepareRuleSave,identityNames,identityLabel,readIdentityLookup,sanctionPayload,sanctionOptions,sanctionEffect};}else{
+
+const ADMIN_ERROR_ZH=Object.freeze({
+ "Stable GitHub identity required": "无法核实稳定的 GitHub 数字身份，请重新登录。",
+ "Administrator permission required": "当前账号没有执行此操作的管理员权限。",
+ "Management reason required": "请填写有效的操作理由（1–1000字）。",
+ "Invalid case query": "案件查询条件无效，请重新选择。",
+ "Case not found": "案件不存在或已不可用。",
+ "Conflict of interest": "此案件涉及本人登记或举报，请由其他管理员处理。",
+ "Invalid review action": "审核操作无效。",
+ "Case already closed": "案件已经结案，请刷新列表。",
+ "Higher or equal administrator requires independent review": "涉及同级或更高级管理员，须由符合权限的独立管理员复核。",
+ "Original link no longer current": "原举报链接已修改或撤销，请重新核对案件。",
+ "Invalid link": "链接格式无效。",
+ "Invalid page": "分页参数无效，请刷新列表。",
+ "Invalid link rule": "链接规则参数无效，请核对域名、范围及策略。",
+ "Invalid role request": "管理员角色调整参数无效。",
+ "Cannot change own role": "不能调整自己的管理员权限。",
+ "Last superadministrator": "必须保留至少一名超级管理员。",
+ "GitHub account must sign in first": "未找到该 GitHub 账号的社区登录记录，请核对数字 ID。该账号须至少登录过一次社区服务。",
+ "Invalid GitHub ID": "请输入有效的 GitHub 数字 ID。",
+ "Community publication restricted": "该账号的社区共享功能受限。",
+ "New community registration restricted": "该账号暂时不能新增或重新公开社区登记。",
+ "Community links restricted": "该账号暂时不能发布公开链接。",
+ "Community reporting restricted": "该账号暂时不能提交举报。",
+ "Independent higher administrator required": "不能处罚本人、同级或更高级管理员；请由符合权限的独立管理员处理。",
+ "Invalid sanction scope": "处罚类型无效。",
+ "Warning has no duration": "警告不设置期限。",
+ "Permanent community suspension requires superadministrator": "只有超级管理员可以永久暂停全部社区功能。",
+ "Invalid sanction duration": "处罚期限无效，请核对天数。",
+ "Reviewer sanction limit": "审核员只能依据待处理案件发警告或执行最多1天的举报、链接限制。",
+ "Administrator sanction limit": "管理员的限期处罚最多30天。",
+ "Select one sanction target": "请选择一个处罚对象：举报案件或 GitHub 数字 ID。",
+ "Case identity changed": "案件关联的身份已变化，请重新核对。",
+ "Matching active sanction already exists": "该账号已有同类型生效处罚，请先核对处罚记录。",
+ "Invalid inbox request": "通知查询参数无效。",
+ "Notice unavailable": "通知不存在或无权访问。",
+ "Sanction unavailable": "处罚记录不存在或无权访问。",
+ "Sanction already lifted": "该处罚已解除，请刷新记录。",
+ "Appeal already submitted": "该处罚已经提交过申诉。",
+ "Conflict of interest or higher administrator required": "存在利益冲突或权限不足，请由符合权限的独立管理员处理。",
+ "Independent appeal reviewer required": "原处罚人不能驳回针对自己决定的申诉，请由其他具备权限的管理员复核。",
+ "Reviewer cannot review this sanction": "审核员无权处理此项处罚或申诉。",
+ "Superadministrator required": "此操作须由超级管理员执行。",
+ "Invalid appeal decision": "申诉处理决定无效。",
+ "Appeal unavailable": "申诉不存在或无权访问。",
+ "Appeal already decided": "该申诉已处理，请刷新列表。",
+ "Community request limit reached; retry in 60 seconds": "社区服务请求过于频繁，请60秒后重试。",
+ "authentication required": "登录状态无效，请重新登录。",
+ "GitHub authentication required": "请先通过 GitHub 登录社区账号。",
+ "Invalid sharing request": "社区共享请求无效。",
+ "Sharing revision changed; review again": "社区授权已变化，请重新核对。",
+ "Invalid sharing settings": "社区共享设置无效。",
+ "GitHub public username unavailable": "暂时无法读取 GitHub 用户名。",
+ "Invalid project entry": "登记项目参数无效。",
+ "Invalid project fields": "登记项目字段无效。",
+ "Sharing record capacity reached": "社区登记数量已达到容量上限。"
+});
+function adminErrorMessage(status,raw){if(typeof raw==='string'&&Object.hasOwn(ADMIN_ERROR_ZH,raw))return ADMIN_ERROR_ZH[raw];if(status===401)return '管理会话已失效，请重新登录。';if(status===403)return '当前操作未获授权，请核对管理权限。';if(status===404)return '请求的资源不存在或当前不可用。';if(status===409)return '记录状态已变化或操作重复，请刷新后核对。';if(status===429)return '请求过于频繁，请稍后重试。';if(status>=500)return '社区服务暂时异常，请稍后重试。';return '社区请求失败（HTTP '+status+'），请核对输入或刷新页面。';}
+function adminSessionError(e){return e.status===401||(e.status===403&&['Administrator permission required','GitHub authentication required','Stable GitHub identity required','authentication required'].includes(e.serverMessage));}
+
+async function request(path,body,access,fetcher=fetch){if(!adminRoute(path))throw Error('拒绝未授权接口');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const headers={apikey:KEY,'Content-Type':'application/json',Accept:'application/json'};if(access)headers.Authorization='Bearer '+access;const res=await fetcher(URL_BASE+path,{method:'POST',headers,body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});if(!res.ok){let raw='';try{const e=await res.json();if(typeof e.message==='string')raw=e.message.slice(0,300);}catch{}const e=Error(adminErrorMessage(res.status,raw));e.status=res.status;e.serverMessage=raw;throw e;}if(res.status===204)return null;const t=await res.text();if(t.length>2000000)throw Error('响应超过限制');return t?JSON.parse(t):null;}finally{clearTimeout(timer);}}
+if(typeof module==='object'&&module.exports){module.exports={adminRoute,readIdentity,can,rulePayload,request,callbackURL,filterRules,ruleCounts,loadRuleBatch,ruleRows,beijingTime,auditSummary,supportsVideoShape,checkedRuleImpact,checkedRuleReason,prepareRuleSave,identityNames,identityLabel,readIdentityLookup,sanctionPayload,sanctionOptions,sanctionEffect,adminErrorMessage,adminSessionError};}else{
 const $=id=>document.getElementById(id),node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n;};
 let session=null,identity=null,epoch=0,tab='cases',busy=false;
 let ruleView={query:'',state:'all',scope:'all'};
 function message(t){$('status').textContent=t;}
 function renderRole(){ $('identity').textContent=ROLES[identity.role]+' · '+identityLabel(identity.github_id,identity);for(const b of $('tabs').querySelectorAll('button'))b.hidden=!can(identity.role,b.dataset.tab);}
 function clear(){epoch++;session=null;identity=null;ruleView={query:'',state:'all',scope:'all'};$('dashboard').hidden=true;$('panel').replaceChildren();$('stats').replaceChildren();$('identity').textContent='';$('login').hidden=false;$('logout').hidden=true;sessionStorage.removeItem(PENDING);}
-function button(text,action,cls){const b=node('button',text);if(cls)b.className=cls;b.onclick=async e=>{if(!e.isTrusted||b.disabled||busy)return;busy=true;b.disabled=true;try{await action();}catch(err){if(err.status===401||err.status===403){clear();message('管理权限失效或不足，请重新登录：'+err.message);}else message(err.message);}finally{busy=false;b.disabled=false;}};return b;}
+function button(text,action,cls){const b=node('button',text);if(cls)b.className=cls;b.onclick=async e=>{if(!e.isTrusted||b.disabled||busy)return;busy=true;b.disabled=true;try{await action();}catch(err){if(adminSessionError(err)){clear();message('管理权限失效或不足，请重新登录：'+err.message);}else message(err.message);}finally{busy=false;b.disabled=false;}};return b;}
 function field(parent,label,control){const l=node('label',label);l.append(control);parent.append(l);return control;}
 function input(parent,label,value=''){const n=node('input');n.value=value;return field(parent,label,n);}
 function select(parent,label,values,initial){const n=node('select');for(const [v,t] of values){const o=node('option',t);o.value=v;n.append(o);}if(initial)n.value=initial;return field(parent,label,n);}
@@ -87,7 +147,7 @@ if(name==='roles'){
  function feedback(t,kind='info'){out.textContent=t;out.dataset.kind=kind;}
  id.addEventListener('input',()=>{matched=null;feedback('账号 ID 已修改，请重新核对。');});
  async function lookup(){const v=id.value.trim();if(!/^[1-9][0-9]{0,19}$/.test(v))throw Error('请输入有效的 GitHub 数字 ID。');feedback('正在核对 GitHub 账号…');const a=readIdentityLookup(await rpc('identity_lookup',{p_github_id:v}),v);matched=a;feedback(identityLabel(a.github_id,a)+' · 当前角色：'+(a.role?ROLES[a.role]:'普通用户')+(!a.github_username&&!a.github_display_name?'（授权记录暂未提供名称，请核对数字 ID）':''),'success');return a;}
- async function manage(fn){const fields=[id,role,why];for(const f of fields)f.disabled=true;try{await fn();}catch(e){if(e.status===401||e.status===403)throw e;feedback(e.message,'error');}finally{for(const f of fields)f.disabled=false;}}
+ async function manage(fn){const fields=[id,role,why];for(const f of fields)f.disabled=true;try{await fn();}catch(e){if(adminSessionError(e))throw e;feedback(e.message,'error');}finally{for(const f of fields)f.disabled=false;}}
  const actions=node('div');actions.className='line';actions.append(button('核对 GitHub 账号',()=>manage(lookup)),button('确认权限调整',()=>manage(async()=>{
    const v=id.value.trim(),r=checkedRuleReason(why.value);if(v===identity.github_id)throw Error('不能调整自己的管理员权限。');
    const a=await lookup();if(!confirm('确认调整以下账号权限？\n'+identityLabel(a.github_id,a)+'\n当前：'+(a.role?ROLES[a.role]:'普通用户')+'\n调整为：'+(ROLES[role.value]||'移除管理权限'))) {feedback('已取消，权限未修改。');return;}
@@ -136,7 +196,7 @@ async function showRuleList(panel){
 
 
 function actionFeedback(parent){const out=node('p');out.className='rule-feedback';out.setAttribute('role','status');out.setAttribute('aria-live','polite');parent.append(out);return (t,kind='info')=>{out.textContent=t;out.dataset.kind=kind;};}
-async function actionLocal(fn,feedback){try{await fn();}catch(e){if(e.status===401||(e.status===403&&/Administrator permission required|GitHub authentication required|Stable GitHub identity required/.test(e.message)))throw e;feedback(e.message||'操作失败','error');}}
+async function actionLocal(fn,feedback){try{await fn();}catch(e){if(adminSessionError(e))throw e;feedback(e.message||'操作失败','error');}}
 function sanctionForm(caseId=null,targetTitle=''){
  const p=$('panel');p.replaceChildren(node('h2',caseId?'依据举报案件处罚':'发出社区处罚'),button('返回',()=>show(caseId?'cases':'sanctions')));
  if(caseId)p.append(node('p','案件对象：'+targetTitle+'；提交处罚将结案。'));
@@ -175,7 +235,7 @@ function showRulesForm(domain,r={}){const p=$('panel');p.replaceChildren(node('h
  function showImpact(count){feedback('潜在匹配登记：'+count+' 条（保守估算，并非实际放行数量）。禁止优先及下载强制提醒仍生效。');}
  function changed(){preview=null;feedback('规则参数已修改，保存前将重新核对影响范围。');}
  for(const el of [d,s,t,shape,st]){el.addEventListener('input',changed);el.addEventListener('change',changed);}
- async function formAction(fn){const disabled=fields.map(el=>el.disabled);for(const el of fields)el.disabled=true;try{await fn();}catch(err){if(err.status===401||err.status===403)throw err;feedback(err.message||'操作失败，请重新核对。','error');}finally{fields.forEach((el,i)=>el.disabled=disabled[i]);}}
+ async function formAction(fn){const disabled=fields.map(el=>el.disabled);for(const el of fields)el.disabled=true;try{await fn();}catch(err){if(adminSessionError(err))throw err;feedback(err.message||'操作失败，请重新核对。','error');}finally{fields.forEach((el,i)=>el.disabled=disabled[i]);}}
  const actions=node('div');actions.className='line rule-form-actions';
  const checkBtn=button('核对影响范围',()=>formAction(async()=>{preview=null;const v=payload();feedback('正在核对影响范围…');const count=checkedRuleImpact(await rpc('rule_preview',v));preview={key:JSON.stringify(v),count};showImpact(count);}));
  const saveBtn=button('确认保存',()=>formAction(async()=>{
@@ -185,14 +245,14 @@ function showRulesForm(domain,r={}){const p=$('panel');p.replaceChildren(node('h
   const action=st.value==='remove'?'删除此规则':'保存规则';
   if(!confirm('确认'+action+'？\n域名：'+v.p_domain+'\n范围：'+RULE_SCOPES[v.p_scope]+'\n目标：'+v.p_target+'\n策略：'+(RULE_STATES[v.p_state]||'删除此规则')+'\n潜在匹配登记：'+preview.count+' 条（保守估算）\n规则可能影响其他用户的公开地址。')){feedback('已取消，规则未修改。');return;}
   feedback('正在保存规则…');
-  let saved;try{saved=await rpc('rule_set',prepared.payload);}catch(e){preview=null;if(e.status===401||e.status===403)throw e;feedback('未收到保存成功确认：'+e.message+'。请先核对规则列表及操作日志，再决定是否重试。','error');return;}
+  let saved;try{saved=await rpc('rule_set',prepared.payload);}catch(e){preview=null;if(adminSessionError(e))throw e;feedback('未收到保存成功确认：'+e.message+'。请先核对规则列表及操作日志，再决定是否重试。','error');return;}
   if(!isObj(saved)||saved.ok!==true){preview=null;feedback('服务器未明确确认保存结果，请先核对规则列表及操作日志。','error');return;}
   feedback('规则已保存并记录审计。','success');message('规则已保存并记录审计。');
-  try{await overview();await show('rules');message('规则已保存并记录审计。');}catch(e){if(e.status===401||e.status===403)throw e;message('规则已保存，但刷新列表失败：'+e.message+'。请重新打开链接规则，不必重复保存。');}
+  try{await overview();await show('rules');message('规则已保存并记录审计。');}catch(e){if(adminSessionError(e))throw e;message('规则已保存，但刷新列表失败：'+e.message+'。请重新打开链接规则，不必重复保存。');}
  }));
  actions.append(checkBtn,saveBtn);p.append(actions);
 }
 
-async function safe(fn){if(busy)return;busy=true;try{await fn();}catch(e){if(e.status===401||e.status===403)clear();message(e.message);}finally{busy=false;}}
+async function safe(fn){if(busy)return;busy=true;try{await fn();}catch(e){if(adminSessionError(e))clear();message(e.message);}finally{busy=false;}}
 $('login').onclick=e=>{if(e.isTrusted)void safe(login);};$('logout').onclick=e=>{if(e.isTrusted)void safe(async()=>{const token=session?.token;clear();if(token)try{await request('/auth/v1/logout?scope=local',{},token);}catch{}message('管理会话已清除。');});};$('refresh').onclick=e=>{if(e.isTrusted)void safe(async()=>{identity=readIdentity(await rpc('me'));renderRole();await overview();await show(can(identity.role,tab)?tab:'cases');});};for(const b of $('tabs').querySelectorAll('button'))b.onclick=e=>{if(e.isTrusted)void safe(()=>show(b.dataset.tab));};void safe(async()=>{try{await callback();}catch(e){clear();throw e;}});setInterval(()=>{if(session&&session.exp<=Date.now()){clear();message('管理会话已到期，请重新登录。');}},15000);window.addEventListener('pagehide',()=>{session=null;});window.addEventListener('pageshow',e=>{if(e.persisted){clear();message('页面已从历史缓存恢复，请重新登录。');}});
 }
