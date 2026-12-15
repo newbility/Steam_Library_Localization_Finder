@@ -197,6 +197,7 @@ language plpgsql volatile security definer set search_path='' as $$
 declare u uuid:=slf_internal.sharing_uid();g text:=slf_internal.github_id_for(u);
 begin
  perform slf_internal.consume_quota('governance-write:'||u::text,30);
+ perform slf_internal.consume_quota('governance-write:global',300);
  update slf_internal.community_notices set read_at=coalesce(read_at,now()) where notice_id=p_notice and github_id=g;
  if not found then raise sqlstate 'PT404' using message='Notice unavailable';end if;
  return jsonb_build_object('ok',true);
@@ -207,6 +208,7 @@ language plpgsql volatile security definer set search_path='' as $$
 declare u uuid:=slf_internal.sharing_uid();g text:=slf_internal.github_id_for(u);r text:=slf_internal.admin_reason(p_statement); s slf_internal.sanctions%rowtype; aid uuid;
 begin
  perform slf_internal.consume_quota('governance-write:'||u::text,30);
+ perform slf_internal.consume_quota('governance-write:global',300);
  select * into s from slf_internal.sanctions where sanction_id=p_sanction and github_id=g for update;
  if not found then raise sqlstate 'PT404' using message='Sanction unavailable';end if;
  -- One appeal per decision, including expired sanctions for record correction.
@@ -224,7 +226,7 @@ begin
  if p_offset is null or p_offset not between 0 and 10000 then raise sqlstate 'PT400' using message='Invalid page';end if;
  return coalesce((select jsonb_agg(to_jsonb(t)||slf_internal.admin_github_label(t.github_id) order by t.issued_at desc,t.sanction_id) from (
  select s.sanction_id,s.github_id,s.scope,s.reason,s.issued_at,s.ends_at,s.lifted_at,s.lift_reason,slf_internal.sanction_state(s) state,s.issued_by,
- a.appeal_id,a.state appeal_state
+ a.appeal_id,a.state appeal_state,(s.lifted_at is null and slf_internal.sanction_can_review(g,s,false)) can_lift
  from slf_internal.sanctions s left join slf_internal.sanction_appeals a using(sanction_id)
  where s.github_id<>g and (not exists(select 1 from slf_internal.admin_roles where github_id=g and role='reviewer') or s.issued_by=g)
  and (s.case_id is null or not exists(select 1 from slf_internal.report_entries e where e.case_id=s.case_id and e.reporter_id=auth.uid()))
@@ -246,6 +248,16 @@ begin
  if a='admin' and (issuer='superadmin' or (s.ends_at is null and s.scope<>'warning')) then raise sqlstate '42501' using message='Superadministrator required';end if;
 end;
 $$;
+create function slf_internal.sanction_can_review(g text,s slf_internal.sanctions,p_reject boolean) returns boolean
+language plpgsql stable security invoker set search_path='' as $$
+begin
+ perform slf_internal.sanction_review_permission(g,s,p_reject);
+ return true;
+exception when insufficient_privilege then return false;
+end;
+$$;
+revoke all on function slf_internal.sanction_can_review(text,slf_internal.sanctions,boolean) from public,anon,authenticated;
+
 create function public.slf_admin_sanction_lift(p_sanction uuid,p_reason text) returns jsonb
 language plpgsql volatile security definer set search_path='' as $$
 declare g text:=slf_internal.admin_require(array['superadmin','admin','reviewer']);r text:=slf_internal.admin_reason(p_reason);s slf_internal.sanctions%rowtype;
@@ -268,7 +280,8 @@ begin
  if p_offset is null or p_offset not between 0 and 10000 then raise sqlstate 'PT400' using message='Invalid page';end if;
  return coalesce((select jsonb_agg(to_jsonb(t)||slf_internal.admin_github_label(t.github_id) order by t.created_at,t.appeal_id) from (
  select a.appeal_id,a.sanction_id,a.github_id,a.statement,a.created_at,s.scope,s.reason,s.issued_by,
- (s.issued_by<>g and not exists(select 1 from slf_internal.admin_roles where github_id=g and role='reviewer')) can_independent_review
+ slf_internal.sanction_can_review(g,s,false) can_accept,
+ slf_internal.sanction_can_review(g,s,true) can_independent_review
  from slf_internal.sanction_appeals a join slf_internal.sanctions s using(sanction_id)
  where a.state='pending' and a.github_id<>g
  and (not exists(select 1 from slf_internal.admin_roles where github_id=g and role='reviewer') or s.issued_by=g)
