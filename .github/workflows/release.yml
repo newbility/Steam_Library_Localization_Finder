@@ -6,6 +6,8 @@ on:
       - '*.user.js'
       - '*.meta.js'
       - 'tests/**'
+      - 'scripts/build-greasyfork.mjs'
+      - 'docs/greasyfork-description.md'
       - 'docs/community/**'
       - 'docs/admin/**'
       - '.github/workflows/release.yml'
@@ -71,3 +73,57 @@ jobs:
               gh release create "v$version" steam-library-localization-finder.user.js steam-library-localization-finder.meta.js --target "$GITHUB_SHA" --title "V$version" --notes "See CHANGELOG.md for details."
             fi
           fi
+
+  greasyfork:
+    needs: release
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Greasy Fork from verified formal release
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -nE 's|^// @version +([0-9]+\.[0-9]+\.[0-9]+)$|\1|p' steam-library-localization-finder.meta.js)
+          test -n "$version"
+          git fetch --tags origin
+          git show "v$version:steam-library-localization-finder.user.js" | cmp - steam-library-localization-finder.user.js
+          npm install --no-save --no-package-lock --ignore-scripts prettier@3.5.3 acorn@8.14.1
+          node scripts/build-greasyfork.mjs steam-library-localization-finder.user.js "$RUNNER_TEMP/steam-localization-hub.user.js"
+          node --check "$RUNNER_TEMP/steam-localization-hub.user.js"
+      - name: Publish generated channel branch without changing main
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/greasyfork-publish"
+          if git ls-remote --exit-code --heads origin refs/heads/greasy-fork; then
+            git fetch origin refs/heads/greasy-fork
+            git worktree add --detach "$dest" FETCH_HEAD
+            old=$(sed -nE 's|^// @version +([0-9]+\.[0-9]+\.[0-9]+)$|\1|p' "$dest/steam-localization-hub.user.js")
+            new=$(sed -nE 's|^// @version +([0-9]+\.[0-9]+\.[0-9]+)$|\1|p' "$RUNNER_TEMP/steam-localization-hub.user.js")
+            test -n "$old" && test -n "$new"
+            if [[ "$old" == "$new" ]]; then
+              cmp "$dest/steam-localization-hub.user.js" "$RUNNER_TEMP/steam-localization-hub.user.js"
+            else
+              test "$(printf '%s\n' "$old" "$new" | sort -V | tail -n 1)" = "$new"
+            fi
+          else
+            git worktree add --detach "$dest" HEAD
+            git -C "$dest" switch --orphan greasy-fork-publish
+          fi
+          cp "$RUNNER_TEMP/steam-localization-hub.user.js" "$dest/"
+          cp docs/greasyfork-description.md "$dest/README.md"
+          git -C "$dest" add -- steam-localization-hub.user.js README.md
+          if git -C "$dest" diff --cached --quiet; then
+            echo "Greasy Fork channel already matches"
+            exit 0
+          fi
+          git -C "$dest" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build Greasy Fork distribution from official release'
+          git -C "$dest" push origin HEAD:refs/heads/greasy-fork
