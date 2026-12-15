@@ -63,3 +63,10 @@ assert.equal(beijingTime('12/13/2026, 3:16:14 AM'),'12/13/2026, 3:16:14 AM（旧
 assert.equal(beijingTime(''),'时间未知');
 }
 console.log('PASS: fixed Beijing operation timestamps across browser timezones, midnight rollover, legacy unknown timezone');
+
+const statSource=require('node:fs').readFileSync(require.resolve('../steam-library-localization-finder.user.js'),'utf8');
+assert(statSource.includes("['历史排除 AppID',Object.keys(excluded).length,"));
+assert(!statSource.includes("['已排除 AppID（历史）',"));
+assert(statSource.includes('.stat-label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'));
+assert(statSource.includes('title="${esc(tip||k)}"><span class="stat-label">${esc(k)}</span>'));
+console.log('PASS: compact single-line statistic titles and unchanged historical exclusion count');
