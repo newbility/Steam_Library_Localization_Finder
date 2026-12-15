@@ -13,3 +13,7 @@ const mixed={public:[p(1,'zh-CN',true,true)],hidden:[p(1,'zh-TW',false,true)],pr
 const html=sharingGroupBody(mixed,'public',row);assert(html.startsWith('[zh-CN:true]<details'));assert(html.includes('其他未公开语言（2条）'));assert(html.indexOf('[zh-TW:true]')>html.indexOf('<details'));assert(html.indexOf('[zh-TW:null]')>html.indexOf('<details'));assert(!html.includes('<details open'));
 assert.equal(sharingGroupBody(mixed,'all',row),html);assert.equal(sharingGroupBody(mixed,'protection',row),'[zh-TW:null]');assert(sharingGroupBody({...mixed,public:[]},'hidden',row).startsWith('[zh-TW:true]<details'));assert(!sharingGroupBody({...mixed,hidden:[],protection:[]},'public',row).includes('<details'));
 console.log('PASS: uniformly collapse other non-public languages, keep withdrawn-only groups visible');
+
+const suspended=sharingRevokeLanguages([{appid:1,language:'zh-CN',visible:false,choice:'share',ever_public:true,progress_state:'suspended',consented_visible:true}],1);
+assert.equal(suspended[0].suspended,true);assert.equal(suspended[0].protected,false);assert.equal(suspended[0].visible,false);
+console.log('PASS: suspended but consented registrations remain revocable');
