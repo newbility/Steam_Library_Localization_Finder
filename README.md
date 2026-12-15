@@ -1,10 +1,12 @@
 <div align="center">
 
-# Steam 游戏库汉化筛选助手
+# Steam 游戏汉化综合助手
 
-Steam Library Localization Finder
+Steam Localization Hub
 
-合并个人与家庭共享库，寻找无官方中文、未收录汉化补丁的游戏。
+**游戏库汉化筛选 · 汉化项目管理 · 汉化社区**
+
+发现值得汉化的游戏，管理自己的汉化计划，共享社区汉化成果。
 
 [![构建测试](https://github.com/newbility/Steam_Library_Localization_Finder/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/newbility/Steam_Library_Localization_Finder/actions/workflows/release.yml)
 [![最新版本](https://img.shields.io/github/v/release/newbility/Steam_Library_Localization_Finder?label=%E7%89%88%E6%9C%AC)](https://github.com/newbility/Steam_Library_Localization_Finder/releases/latest)
@@ -21,6 +23,8 @@ Steam Library Localization Finder
 </div>
 
 ---
+
+> 原名「Steam 游戏库汉化筛选助手」（Steam Library Localization Finder）。V1.1.2 起更新对外名称；保留原脚本安装标识、仓库路径和数据存储标识，已有用户可原位更新。
 
 ## 安装与自动更新
 
