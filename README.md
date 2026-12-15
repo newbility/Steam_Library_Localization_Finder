@@ -92,6 +92,15 @@ Steam Localization Hub
 
 [更新日志](CHANGELOG.md) · [问题反馈](https://github.com/newbility/Steam_Library_Localization_Finder/issues) · [历史版本](https://github.com/newbility/Steam_Library_Localization_Finder/releases)
 
+## 鸣谢
+
+感谢以下项目及其维护者为 Steam 游戏汉化补丁索引提供的数据与支持：
+
+- [steam-patch-badge](https://github.com/lanlanLZ/steam-patch-badge) — 本助手使用的在线汉化补丁索引及详情数据来源。
+- [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary) — 上游汉化补丁资料库。
+
+感谢两位项目维护者以及参与汉化补丁资料收集、整理和维护的社区贡献者。
+
 ## 许可与免责
 
 - 代码采用 MIT 许可。
