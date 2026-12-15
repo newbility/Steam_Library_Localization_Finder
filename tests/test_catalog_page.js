@@ -29,3 +29,21 @@ const retained=await buildMetadata(snap,metadata,()=>{throw Error('fresh cache n
 const old=new Map([[763030,{appid:763030,name:'cached',checked:now-8*86400000}]]);const offline=await buildMetadata(snap,old,async()=>{throw Object.assign(Error('rate limited'),{status:429});},async()=>{},now);assert.equal(offline.games[0].name,'cached');
 console.log('PASS: public name metadata, search, cover whitelist, modal and cache isolation');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+{
+ const handlers=new Map(),dialog={open:true,getBoundingClientRect:()=>({left:100,right:700,top:100,bottom:500}),addEventListener:(name,fn)=>handlers.set(name,fn)};
+ let closed=0;m.bindDetailBackdrop(dialog,()=>{closed++;dialog.open=false;handlers.get('close')();});
+ const fire=(name,x,y,target=dialog,button=0)=>handlers.get(name)({target,clientX:x,clientY:y,button,isPrimary:true});
+ const gesture=(a,b,target=dialog)=>{fire('pointerdown',...a,target);fire('click',...b,target);};
+ gesture([120,120],[120,120]);assert.equal(closed,0,'dialog padding is inside');
+ gesture([200,200],[30,30]);assert.equal(closed,0,'drag from inside must not dismiss');
+ gesture([30,30],[200,200]);assert.equal(closed,0,'end inside must not dismiss');
+ gesture([30,30],[30,30],{});assert.equal(closed,0,'child interaction must not dismiss');
+ fire('pointerdown',30,30,dialog,2);fire('click',30,30,dialog,2);assert.equal(closed,0,'secondary button');
+ fire('pointerdown',30,30);handlers.get('pointercancel')();fire('click',30,30);assert.equal(closed,0,'canceled gesture');
+ gesture([30,30],[30,30]);assert.equal(closed,1,'genuine backdrop click dismisses');
+ gesture([30,30],[30,30]);assert.equal(closed,1,'closed dialog ignored');
+ assert(html.includes('class="visitor-preference"'));assert(cssForPreference().includes('#detail .visitor-preference select{font:inherit'));
+ function cssForPreference(){return fs.readFileSync('docs/community/catalog.css','utf8');}
+ console.log('PASS: backdrop click dismissal, inside/drag/cancel protection and consistent risk preference typography');
+}
