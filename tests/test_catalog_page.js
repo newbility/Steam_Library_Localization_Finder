@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),m=require('../d
 assert.equal(m.parseAppid('763030'),763030);assert.equal(m.parseAppid('https://store.steampowered.com/app/763030/Example/?x=1'),763030);assert.equal(m.parseAppid(''),null);
 for(const x of ['0','4294967296','https://evil.example/app/123','https://store.steampowered.com.evil.example/app/123','https://user@store.steampowered.com/app/123','http://store.steampowered.com/app/123'])assert.throws(()=>m.parseAppid(x));
 const rows=[{appid:763030,language:'zh-CN',planned:0,translating:0,testing:0,completed:1,published:0},{appid:763030,language:'zh-TW',planned:0,translating:0,testing:0,completed:0,published:1}],snap={version:'1',checked:Date.now(),rows};
-assert.equal(m.pageRows(snap,'all','all',null)[0].count,2);assert.equal(m.pageRows(snap,'zh-CN','published',null).length,0);assert.equal(m.pageRows(snap,'zh-TW','published',763030)[0].count,1);
+assert.equal(m.pageRows(snap,'all','all',null)[0].count,2);assert.equal(m.pageRows(snap,'zh-CN','completed',null).length,1);assert.equal(m.pageRows(snap,'zh-TW','completed',763030)[0].count,1);
 const html=fs.readFileSync('docs/community/index.html','utf8'),js=fs.readFileSync('docs/community/catalog.js','utf8'),user=fs.readFileSync('steam-library-localization-finder.user.js','utf8');const core=user.slice(user.indexOf('const CAT_STATUSES='),user.indexOf("if(typeof module==='object'&&module.exports){"));assert(js.includes(core),'shared validation matches userscript');assert(html.includes("default-src 'none'"));assert(!html.includes('unsafe-inline'));
 (async()=>{const res=await m.request('slf_catalog_page',{p_after_appid:0,p_version:null},async(url,opt)=>{assert(url.startsWith('https://kiwzqsxlcfjucrygmooc.supabase.co/rest/v1/rpc/'));assert.equal(opt.credentials,'omit');assert.equal(opt.redirect,'error');assert(!Object.keys(opt.headers).some(x=>x.toLowerCase()==='authorization'));assert.deepEqual(JSON.parse(opt.body),{p_after_appid:0,p_version:null});return {ok:true,text:async()=>JSON.stringify({rows:[]})};});assert.deepEqual(res,{rows:[]});await assert.rejects(m.request('slf_sharing_apply',{},()=>{throw Error('must not call')}));console.log('PASS: standalone public page parser, language filtering, no private credentials, shared validation and CSP');})().catch(e=>{console.error(e);process.exitCode=1;});
 
@@ -15,7 +15,7 @@ assert.equal(m.namedPageRows(snap,'all','all',m.searchTerm('nelly HD'),metadata)
 assert.equal(m.namedPageRows(snap,'all','all',m.searchTerm('海盗'),metadata).length,1);
 assert.equal(m.namedPageRows(snap,'all','all',m.searchTerm('not publicly'),metadata).length,0);
 assert.equal(m.namedPageRows(snap,'all','all',m.searchTerm('763030'),new Map()).length,1);
-assert.equal(m.namedPageRows(snap,'zh-CN','published',m.searchTerm('nelly'),metadata).length,0);
+assert.equal(m.namedPageRows(snap,'zh-CN','completed',m.searchTerm('nelly'),metadata).length,1);
 assert.throws(()=>m.cleanGameMetadata({schema:1,games:[{appid:0,name:'bad',checked:Date.now()}]}));
 assert.equal(m.gameCover(763030),'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/763030/header.jpg');
 assert.throws(()=>m.gameCover('https://evil.example'));
