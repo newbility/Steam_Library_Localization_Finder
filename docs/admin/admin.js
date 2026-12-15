@@ -1,6 +1,6 @@
 'use strict';
 const URL_BASE='https://kiwzqsxlcfjucrygmooc.supabase.co',KEY='sb_publishable_k6LWm66cOfDMeTI-A7jazA_VaHUkQqD';
-const CALLBACKS=['https://newbility.github.io/Steam_Library_Localization_Finder/admin/','http://localhost:8765/admin/'];
+const CALLBACKS=['https://newbility.github.io/Steam_Library_Localization_Finder/admin/','http://localhost:18765/admin/'];
 function callbackURL(origin,pathname){const url=origin+pathname;if(!CALLBACKS.includes(url))throw Error('请使用正式配置或固定本机预览的管理后台路径');return url;}
 const PENDING='slf-admin-pkce-v1';
 const ROLES={superadmin:'超级管理员',admin:'管理员',reviewer:'审核员'};
