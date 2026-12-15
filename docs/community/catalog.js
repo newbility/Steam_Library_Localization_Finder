@@ -71,11 +71,12 @@ function bindDetailBackdrop(dialog,close){
 }
 // Resolve first, never open a blank tab. A normal web page lacks GM_openInTab.
 // Risk consent (or expired browser activation) gets a real, fresh click.
-async function openCommunityTab({resolve,needsWarning,open,confirmOpen,active=()=>true,hasActivation=()=>false}){
+async function openCommunityTab({resolve,needsWarning,open,confirmOpen,active=()=>true,hasActivation=()=>false,now=()=>performance.now()}){
+ const started=now();
  const link=await resolve();
  if(!active())return 'stale';
  const warning=needsWarning(link);
- if(warning||!hasActivation()){confirmOpen(link,warning);return 'confirmation';}
+ if(warning||now()-started>=3000||!hasActivation()){confirmOpen(link,warning);return 'confirmation';}
  open(link);return 'requested';
 }
 function openVerifiedLink(doc,link){
