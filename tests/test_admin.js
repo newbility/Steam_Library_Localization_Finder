@@ -27,5 +27,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),m=require('../d
  const end=await m.loadRuleBatch(async()=>hundred,10000,1);assert.equal(end.next,null);assert.equal(end.truncated,true);
  console.log('PASS: categorized rule counts, Chinese platform search, combined scope filters and bounded cross-page loading');
 
+
+ assert.equal(m.beijingTime('2026-12-15T02:17:17.769707+00:00'),'2026-12-15 10:17:17（北京时间）');
+ assert.equal(m.beijingTime('2026-12-14T16:00:00Z'),'2026-12-15 00:00:00（北京时间）');
+ assert.equal(m.beijingTime('2026-12-15T10:17:17+08:00'),'2026-12-15 10:17:17（北京时间）');
+ for(const v of [null,'invalid','2026-12-15T02:17:17'])assert.equal(m.beijingTime(v),'时间未知');
+ const audit=m.auditSummary({action:'rule_allow',target:'/video/',reason:'测试',before_data:null,after_data:{domain:'www.bilibili.com',scope:'path',shape:'bilibili_video',state:'allow'}});
+ assert.equal(audit.title,'设置允许规则 · /video/');assert(audit.lines.includes('状态变更：无原规则 → 允许'));assert(audit.lines.includes('路径类型：B站有效视频标识'));
+ assert(m.auditSummary({action:'rule_remove',target:'/video/',before_data:{state:'allow'},after_data:{state:'remove'}}).lines.includes('状态变更：允许 → 已删除规则'));
+ assert(m.auditSummary({action:'bootstrap',target:'1',reason:'Explicit initial SQL Editor bootstrap',before_data:null,after_data:{role:'superadmin'}}).lines.includes('角色变更：无原角色 → 超级管理员'));
+ assert(m.supportsVideoShape('www.bilibili.com','path','/video/'));assert(!m.supportsVideoShape('github.com','path','/video/'));assert(!m.supportsVideoShape('www.bilibili.com','domain','/video/'));assert(!m.supportsVideoShape('www.bilibili.com','path','/read/'));
+ assert.throws(()=>m.rulePayload('github.com','path','/video/','bilibili_video','allow'));
+ console.log('PASS: Beijing timestamps, Chinese audit summary and contextual path types');
+
  console.log('PASS: admin role presentation, fixed endpoint transport, safe rule payloads, PKCE and session storage boundaries');
 })().catch(e=>{console.error(e);process.exitCode=1;});
