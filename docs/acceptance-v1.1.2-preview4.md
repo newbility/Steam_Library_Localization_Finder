@@ -10,8 +10,8 @@
 1. 备份 Supabase 数据库，在 SQL Editor 运行第十一份迁移一次。
 2. 确认 newbility 已通过 GitHub 登录该社区。连接的 GitHub 账号返回稳定数字 ID 4529925。
 3. 手动执行 `supabase/admin/bootstrap_newbility.sql` 一次。它只在管理员表为空且真实 GitHub 身份存在时授予第一位超级管理员，并记录初始化审计。不要修改数字 ID 或重复运行。若检查失败，先核对身份。
-4. 在 Supabase Authentication → URL Configuration → Redirect URLs 添加精确的 `http://localhost:8765/admin/`（仅用于本机验收）。不要删除原油猴回调，不修改 Site URL，不使用通配符。正式上线时另添加精确的 `https://newbility.github.io/Steam_Library_Localization_Finder/admin/`，验收后可删除本机回调。
-5. 下载预览分支 ZIP 并解压，在项目根目录运行 `py -m http.server 8765 --bind 127.0.0.1 --directory docs`（需要已安装 Python；仅监听本机）。打开 http://localhost:8765/admin/ ，使用 GitHub 登录。关闭终端即停止预览。没有 Python 时可用其他仅监听回环地址的静态 HTTP 服务，不需要对外开放端口。
+4. 在 Supabase Authentication → URL Configuration → Redirect URLs 添加精确的 `http://localhost:18765/admin/`（仅用于本机验收）。不要删除原油猴回调，不修改 Site URL，不使用通配符。正式上线时另添加精确的 `https://newbility.github.io/Steam_Library_Localization_Finder/admin/`，验收后可删除本机回调。
+5. 下载预览分支 ZIP 并解压，在项目根目录运行 `py -m http.server 18765 --bind 127.0.0.1 --directory docs`（需要已安装 Python；仅监听本机）。打开 http://localhost:18765/admin/ ，使用 GitHub 登录。关闭终端即停止预览。没有 Python 时可用其他仅监听回环地址的静态 HTTP 服务，不需要对外开放端口。
 
 ## 验收项目
 | 项目 | 预期 |
