@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steam 游戏库汉化筛选助手
 // @namespace    https://store.steampowered.com/
-// @version      1.1.1.7
+// @version      1.1.2
 // @homepageURL  https://github.com/newbility/Steam_Library_Localization_Finder
 // @supportURL   https://github.com/newbility/Steam_Library_Localization_Finder/issues
 // @updateURL    https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.meta.js
@@ -29,7 +29,7 @@
 // ==/UserScript==
 (function(){
 'use strict';
-const DAY=86400000, VERSION='1.1.1.7', API='https://api.steampowered.com/', STORE='https://store.steampowered.com/', SOURCES=[['GitHub Pages','https://lanlanlz.github.io/steam-patch-badge/data/'],['GitHub Raw','https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/data/'],['jsDelivr','https://cdn.jsdelivr.net/gh/lanlanLZ/steam-patch-badge@main/data/']];
+const DAY=86400000, VERSION='1.1.2', API='https://api.steampowered.com/', STORE='https://store.steampowered.com/', SOURCES=[['GitHub Pages','https://lanlanlz.github.io/steam-patch-badge/data/'],['GitHub Raw','https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/data/'],['jsDelivr','https://cdn.jsdelivr.net/gh/lanlanLZ/steam-patch-badge@main/data/']];
 const RELEASE_META='https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.meta.js', RELEASE_SCRIPT='https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js', RELEASE_LOG='https://github.com/newbility/Steam_Library_Localization_Finder/blob/main/CHANGELOG.md';
 function compareVersion(a,b){const pattern=/^\d+(?:\.\d+){1,3}$/;if(!pattern.test(a)||!pattern.test(b))throw Error('版本号格式无效');const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d);}return 0;}
 function readReleaseVersion(body){const m=String(body).match(/^\/\/\s*@version\s+(\d+(?:\.\d+){1,3})\s*$/m);if(!m||!String(body).includes('// ==UserScript==')||!String(body).includes('// ==/UserScript=='))throw Error('版本元数据格式无效');return m[1];}
