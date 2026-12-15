@@ -39,6 +39,10 @@ jobs:
       - run: node tests/test_catalog.js
       - run: node --check docs/community/catalog.js
       - run: node tests/test_catalog_page.js
+      - name: Install pinned browser test dependency
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+      - name: Test public catalog links in Chromium
+        run: node tests/test_catalog_browser.js
       - run: node tests/test_link_governance.js
       - run: node --check docs/admin/admin.js
       - run: node tests/test_admin.js
