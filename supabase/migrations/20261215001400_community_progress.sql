@@ -37,21 +37,24 @@ begin
    if new.visibility then
      new.progress_confirmed_at:=coalesce(new.progress_confirmed_at,statement_timestamp());
      new.progress_due_at:=new.progress_confirmed_at+make_interval(days=>days);
+     new.confirmed_at:=new.progress_confirmed_at;
    end if;
  elsif new.visibility then
    if old.progress_confirmed_at is null or new.progress_confirmed_at is distinct from old.progress_confirmed_at then
      new.progress_confirmed_at:=coalesce(new.progress_confirmed_at,statement_timestamp());
      new.progress_due_at:=new.progress_confirmed_at+make_interval(days=>days);
+     new.confirmed_at:=new.progress_confirmed_at;
    else
      new.progress_confirmed_at:=old.progress_confirmed_at;
      next_due:=old.progress_confirmed_at+make_interval(days=>days);
      new.progress_due_at:=least(old.progress_due_at,next_due);
+     new.confirmed_at:=old.confirmed_at;
    end if;
  else
    new.progress_confirmed_at:=old.progress_confirmed_at;
    new.progress_due_at:=old.progress_due_at;
+   new.confirmed_at:=old.confirmed_at;
  end if;
- if new.progress_confirmed_at is not null then new.confirmed_at:=new.progress_confirmed_at;end if;
  return new;
 end;
 $$;
