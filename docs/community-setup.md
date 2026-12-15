@@ -4,7 +4,7 @@
 
 1. Supabase Dashboard 新建项目，强随机数据库密码自行保管。
 2. 将 Project URL（https://<project-ref>.supabase.co）和 sb_publishable_... 公钥提供给开发者。不得提供 Secret key、service_role、数据库密码、GitHub OAuth Client secret。正式构建只允许该项目的确切 @connect host。
-3. GitHub Settings / Developer settings / OAuth Apps / New OAuth App：名称 Steam Library Localization Finder；Homepage URL https://newbility.github.io/Steam_Library_Localization_Finder/；Authorization callback URL 使用 Supabase GitHub provider 面板显示的 https://kiwzqsxlcfjucrygmooc.supabase.co/auth/v1/callback。Client ID 和 Client secret 直接填 Supabase Authentication / Sign In / Providers / GitHub，不进入仓库。
+3. GitHub Settings / Developer settings / OAuth Apps / New OAuth App：名称可使用 Steam Localization Hub（既有 Steam Library Localization Finder OAuth App 无须重建或改动）；Homepage URL https://newbility.github.io/Steam_Library_Localization_Finder/；Authorization callback URL 使用 Supabase GitHub provider 面板显示的 https://kiwzqsxlcfjucrygmooc.supabase.co/auth/v1/callback。Client ID 和 Client secret 直接填 Supabase Authentication / Sign In / Providers / GitHub，不进入仓库。
 4. Supabase Authentication / URL Configuration：Site URL https://newbility.github.io/Steam_Library_Localization_Finder/；Redirect URLs 精确添加 https://newbility.github.io/Steam_Library_Localization_Finder/auth/callback.html ，不要用通配符。
 5. 先运行 SQL 迁移及权限验证，确认没有 anon/authenticated 写入权限。回调页源码已提交至 GitHub Pages 的 main/docs；已由用户确认在线可访问。
 6. 已构建绑定固定公开 URL、公钥与 @connect；用户已在真实浏览器验证 GitHub 登录、回调确认、返回 Steam 核对、刷新、注销、账号隔离、服务故障降级。
