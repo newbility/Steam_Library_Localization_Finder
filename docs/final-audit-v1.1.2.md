@@ -43,3 +43,8 @@
 - 重新运行正式候选客户端回归后再合并 main；生产尚未发布。
 
 - 品牌调整后 CI 49559039134 已核对通过（更新头一致、真实 Chromium、管理端回归）；与品牌调整前脚本逐字符核对，仅元数据描述和主界面中英文标题改变。正式 main 未合并。
+
+## 正式发布及双渠道验收（2026-12-15）
+- 正式 main 已合并并发布 [V1.1.2](https://github.com/newbility/Steam_Library_Localization_Finder/releases/tag/v1.1.2)，此前发布候选描述为历史记录。
+- Greasy Fork 脚本 ID 611026 已发布；CI 49585931806 三项任务通过，线上脚本正文与 GitHub 分发版一致。维护者实机验收 7/7 通过，详见 [Greasy Fork 渠道验收](acceptance-v1.1.2-greasyfork.md)。
+- 自动同步及 Webhook 已配置，实际新版本推送同步尚待验证。其他生产环境及跨账号治理验收边界不变。
