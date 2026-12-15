@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(56);
+select plan(63);
 insert into auth.users(id,aud,role,email) values
  ('00000000-0000-0000-0000-000000000141','authenticated','authenticated','s-super@example.invalid'),
  ('00000000-0000-0000-0000-000000000142','authenticated','authenticated','s-admin@example.invalid'),
@@ -57,6 +57,8 @@ select is(public.slf_my_governance()->>'unread','2','warning and sanction notice
 select is(public.slf_my_governance()->'active'->0->>'scope','link','active link restriction shown');
 select throws_ok($$select public.slf_sharing_apply((public.slf_sharing_state()->>'revision')::bigint,null,'[{"appid":9101,"language":"zh-CN","status":"published","choice":"share","release_url":"https://github.com/u/r/releases/tag/v2"}]')$$,'PT403','Community links restricted','old sharing RPC cannot republish');
 select is(public.slf_sharing_apply((public.slf_sharing_state()->>'revision')::bigint,null,'[{"appid":9101,"language":"zh-CN","status":"completed","choice":"share"}]')->'projects'->0->>'status','completed','status updates permitted');
+select is(public.slf_sharing_apply((public.slf_sharing_state()->>'revision')::bigint,'{"mode":"auto","statuses":["published","testing","completed"],"identity":"anonymous","nickname":"","link_policy":"own"}','[]')->>'mode','auto','owner can configure nonprohibited sharing during link restriction');
+select throws_ok($$select public.slf_sharing_auto((public.slf_sharing_state()->>'revision')::bigint,'[{"appid":9109,"language":"zh-CN","status":"published","own_link":"https://github.com/u/r/releases/tag/v3"}]')$$,'PT403','Community links restricted','legacy auto cannot publish restricted link');
 select is(public.slf_my_appeal(current_setting('test.s_link_penalty')::uuid,'test appeal')->>'ok','true','subject appeals');
 select throws_ok($$select public.slf_my_appeal(current_setting('test.s_link_penalty')::uuid,'again')$$,'PT409','Appeal already submitted','one appeal per sanction');
 select set_config('test.s_notice',public.slf_my_governance()->'notices'->0->>'notice_id',true);
@@ -71,8 +73,10 @@ select set_config('test.s_appeal',(select appeal_id::text from slf_internal.sanc
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000142","role":"authenticated","is_anonymous":false}',true);
 select throws_ok($$select public.slf_admin_appeal_decide(current_setting('test.s_appeal')::uuid,false,'test')$$,'42501','Independent appeal reviewer required','issuer cannot reject own appeal');
+select is(public.slf_admin_overview()->>'pending_appeals','1','pending appeal counted for moderator');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000141","role":"authenticated","is_anonymous":false}',true);
 select is(public.slf_admin_appeal_decide(current_setting('test.s_appeal')::uuid,true,'corrected')->>'ok','true','independent appeal accepted');
+select is(public.slf_admin_overview()->>'pending_appeals','0','decided appeal leaves pending count');
 select throws_ok($$select public.slf_admin_appeal_decide(current_setting('test.s_appeal')::uuid,true,'again')$$,'PT409','Appeal already decided','appeal decision immutable');
 select set_config('test.s_reg',public.slf_admin_sanction_issue(null,'100144','registration',7,'test reg')->>'sanction_id',true);
 select set_config('test.s_report_penalty',public.slf_admin_sanction_issue(null,'100145','report',7,'test report')->>'sanction_id',true);
@@ -81,6 +85,8 @@ select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000
 select is(public.slf_my_governance()->'active'->0->>'scope','registration','registration active after link lifted');
 select ok((public.slf_my_governance()->'sanctions') @> '[{"scope":"link","state":"lifted","appeal_state":"accepted"}]'::jsonb,'appeal decision visible to subject');
 select throws_ok($$select public.slf_sharing_apply((public.slf_sharing_state()->>'revision')::bigint,null,'[{"appid":9103,"language":"zh-CN","status":"published","choice":"share"}]')$$,'PT403','New community registration restricted','new registration blocked');
+select throws_ok($$select public.slf_sharing_auto((public.slf_sharing_state()->>'revision')::bigint,'[{"appid":9109,"language":"zh-CN","status":"published"}]')$$,'PT403','New community registration restricted','legacy auto cannot create registration');
+select is(public.slf_sharing_auto((public.slf_sharing_state()->>'revision')::bigint,'[{"appid":9101,"language":"zh-CN","status":"testing"}]')->'projects'->0->>'status','testing','legacy auto can update existing visible registration');
 select is(public.slf_sharing_apply((public.slf_sharing_state()->>'revision')::bigint,null,'[{"appid":9102,"language":"zh-CN","status":"testing","choice":"share"}]')->'projects'->1->>'status','testing','existing registration update permitted');
 select is(public.slf_sharing_revoke(false,'[{"appid":9102,"language":"zh-CN"}]')->'projects'->1->>'visible','false','withdrawal permitted');
 select throws_ok($$select public.slf_sharing_apply((public.slf_sharing_state()->>'revision')::bigint,null,'[{"appid":9102,"language":"zh-CN","status":"testing","choice":"share"}]')$$,'PT403','New community registration restricted','reopen blocked');
@@ -102,6 +108,7 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000144","role":"authenticated","is_anonymous":false}',true);
 select throws_ok($$select public.slf_sharing_apply((public.slf_sharing_state()->>'revision')::bigint,'{"mode":"manual","statuses":[],"identity":"anonymous","nickname":""}','[]')$$,'PT403','Community publication restricted','old client cannot enable sharing');
 select is(public.slf_sharing_revoke(true,'[]')->>'mode','off','full ban allows revoke all');
+select throws_ok($$select public.slf_sharing_auto((public.slf_sharing_state()->>'revision')::bigint,'[{"appid":9110,"language":"zh-CN","status":"published"}]')$$,'PT409','Sharing disabled','legacy auto disabled under full ban');
 select is(public.slf_my_appeal(current_setting('test.s_ban')::uuid,'appeal full ban')->>'ok','true','full ban preserves appeal');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000141","role":"authenticated","is_anonymous":false}',true);
 select is(public.slf_admin_sanction_lift(current_setting('test.s_ban')::uuid,'correction')->>'ok','true','issuer can lift for correction');
