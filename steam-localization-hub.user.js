@@ -2,7 +2,7 @@
 // @name         Steam 游戏汉化综合助手
 // @name:en      Steam Localization Hub
 // @namespace    https://store.steampowered.com/
-// @version      1.1.2
+// @version      1.1.3
 // @homepageURL  https://github.com/newbility/Steam_Library_Localization_Finder
 // @supportURL   https://github.com/newbility/Steam_Library_Localization_Finder/issues
 // @license      MIT
@@ -30,7 +30,7 @@
 (function () {
   'use strict';
   const DAY = 86400000,
-    VERSION = '1.1.2',
+    VERSION = '1.1.3',
     API = 'https://api.steampowered.com/',
     STORE = 'https://store.steampowered.com/',
     SOURCES = [
@@ -116,7 +116,15 @@
     '工具',
     '广告',
   ];
-  const STATES = ['未处理', '待汉化', '汉化中', '待测试', '已完成', '已发布', '已忽略'];
+  const STATES = ['未处理', '待汉化', '汉化中', '待测试', '已完成', '已忽略'];
+  // Preserve legacy codes in storage and on the wire; never broaden consent on upgrade.
+  const STORED_STATES = [...STATES, '已发布'];
+  function displayProjectStatus(status) {
+    return status === '已发布' ? '已完成' : status || '未处理';
+  }
+  function preserveProjectStatus(previous, next) {
+    return previous === '已发布' && next === '已完成' ? '已发布' : next;
+  }
   const DEF = {
     q: '',
     source: 'all',
@@ -426,7 +434,7 @@
   function passes(g, f, idx, tagNames) {
     const cn = cnState(g),
       p = patchState(g, idx),
-      status = g.project?.status || '未处理';
+      status = displayProjectStatus(g.project?.status);
     const name = (g.name || '') + ' ' + (g.enName || '') + ' ' + g.id;
     return (
       (!f.q || name.toLowerCase().includes(f.q.toLowerCase())) &&
@@ -439,7 +447,7 @@
       (f.patch === 'all' || p === f.patch) &&
       (f.type === 'unknown' ? !isGame(g) : isGame(g) && (f.type === 'all' || g.type === Number(f.type))) &&
       (!f.reason || f.reason === 'all' || (g.failure?.reason || (!g.ts ? 'pending' : '')) === f.reason) &&
-      (f.status === 'all' || status === f.status) &&
+      (f.status === 'all' || status === displayProjectStatus(f.status)) &&
       (!f.rate || (g.rate != null && g.rate >= Number(f.rate))) &&
       (!f.reviews || (g.reviews != null && g.reviews >= Number(f.reviews))) &&
       (!f.from || (g.released && g.released >= f.from)) &&
@@ -481,7 +489,7 @@
   const object = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const revNum = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
   function projectRecord(r) {
-    if (!object(r) || !STATES.includes(r.status)) return null;
+    if (!object(r) || !STORED_STATES.includes(r.status)) return null;
     const deleted = r.deleted === true;
     return {
       status: deleted ? '未处理' : r.status,
@@ -526,6 +534,8 @@
   }
   function cleanFilters(raw) {
     const out = cleanSettings(raw, DEF);
+    if (out.status === '已发布') out.status = '已完成';
+    if (out.community === 'published') out.community = 'completed';
     if (!['all', '0', '2', 'unknown'].includes(out.type)) out.type = 'all';
     if (![50, 100, 200].includes(out.size)) out.size = 100;
     if (
@@ -1576,7 +1586,17 @@
     '已完成': 'completed',
     '已发布': 'published',
   };
-  const SHARE_LABELS = Object.fromEntries(Object.entries(SHARE_STATES).map(([k, v]) => [v, k]));
+  const SHARE_LABELS = {
+    ...Object.fromEntries(Object.entries(SHARE_STATES).map(([k, v]) => [v, k])),
+    published: '已完成',
+  };
+  function mergedShareStatuses(original, selected, touched) {
+    const out = selected.filter((v) => v !== 'completed' && v !== 'published');
+    if (!touched) {
+      for (const v of ['completed', 'published']) if (original.includes(v)) out.push(v);
+    } else if (selected.includes('completed')) out.push('completed', 'published');
+    return out;
+  }
   function sharingEntry(id, language, status, choice, link = '') {
     const a = Number(id);
     if (
@@ -1743,7 +1763,7 @@
   function editDraftFields(r) {
     r = projectForDisplay(r);
     return {
-      status: STATES.includes(r.status) ? r.status : '未处理',
+      status: STORED_STATES.includes(r.status) ? displayProjectStatus(r.status) : '未处理',
       note: String(r.note || ''),
       manual: String(r.manual || ''),
       repo: String(r.repo || ''),
@@ -2111,8 +2131,23 @@
     translating: '汉化中',
     testing: '待测试',
     completed: '已完成',
-    published: '已发布',
+    published: '已完成',
   };
+  const CAT_DISPLAY_STATES = CAT_STATUSES.filter((st) => st !== 'published');
+  function catDisplayFilter(st) {
+    return st === 'published' ? 'completed' : st;
+  }
+  function catDisplayCounts(row) {
+    return {
+      planned: row.planned || 0,
+      translating: row.translating || 0,
+      testing: row.testing || 0,
+      completed: (row.completed || 0) + (row.published || 0),
+    };
+  }
+  function catStatusText(st, n) {
+    return CAT_LABELS[st] + (n > 1 ? '×' + n : '');
+  }
   function catVersion(v) {
     return typeof v === 'string' && /^[0-9]{1,20}$/.test(v);
   }
@@ -2169,23 +2204,27 @@
   function catFresh(snapshot, failed = false, now = Date.now()) {
     return !!snapshot && !failed && now - snapshot.checked < CAT_TTL && snapshot.checked <= now + 60000;
   }
-  function catStatus(id, lang, map, snapshot, failed = false, now = Date.now()) {
-    if (!snapshot) return { kind: 'unknown', count: 0, counts: {}, label: '查询未知' };
+  function catStatus(id, lang, map, snapshot, failed = false, now = Date.now(), filter = 'all') {
+    if (!snapshot) return { kind: 'unknown', count: 0, counts: {}, label: '查询未知', summary: '查询未知' };
     const rows = (map.get(Number(id)) || []).filter((r) => lang === 'all' || r.language === lang),
-      counts = Object.fromEntries(CAT_STATUSES.map((st) => [st, rows.reduce((n, r) => n + r[st], 0)])),
+      counts = catDisplayCounts(
+        Object.fromEntries(CAT_STATUSES.map((st) => [st, rows.reduce((n, r) => n + r[st], 0)])),
+      ),
       count = Object.values(counts).reduce((a, b) => a + b, 0),
       fresh = catFresh(snapshot, failed, now),
-      label = count
-        ? CAT_STATUSES.filter((st) => counts[st])
-            .reverse()
-            .map((st) => CAT_LABELS[st] + (counts[st] > 1 ? '×' + counts[st] : ''))
-            .join(' / ')
+      states = CAT_DISPLAY_STATES.filter((st) => counts[st]).reverse(),
+      selected = catDisplayFilter(filter),
+      top = CAT_DISPLAY_STATES.includes(selected) && counts[selected] ? selected : states[0],
+      label = top ? catStatusText(top, counts[top]) : '暂无登记',
+      summary = states.length
+        ? states.map((st) => CAT_LABELS[st] + '×' + counts[st]).join(' / ')
         : '暂无登记';
     return {
       kind: !fresh ? 'stale' : count ? 'has' : 'none',
       count,
       counts,
       label: !fresh ? (count ? '过期 · ' + label : '查询过期') : label,
+      summary: !fresh ? '查询过期 · ' + summary : summary,
     };
   }
   function catPass(id, f, map, snapshot, failed, now) {
@@ -2194,7 +2233,7 @@
     const st = catStatus(id, f.communityLang || 'all', map, snapshot, failed, now);
     return ['has', 'none', 'unknown', 'stale'].includes(filter)
       ? st.kind === filter
-      : st.kind === 'has' && Number(st.counts[filter]) > 0;
+      : st.kind === 'has' && Number(st.counts[catDisplayFilter(filter)]) > 0;
   }
   async function catFetchSnapshot(request, old, active = () => true) {
     let cursor = 0,
@@ -2637,6 +2676,10 @@
 
   if (typeof module === 'object' && module.exports) {
     module.exports = {
+      displayProjectStatus,
+      preserveProjectStatus,
+      mergedShareStatuses,
+      cleanFilters,
       mergeLibrary,
       parseItem,
       hasLang,
@@ -3503,14 +3546,27 @@
       opts(modes, state.mode) +
       '</select></label><p>按状态共享范围：</p>' +
       Object.entries(SHARE_LABELS)
+        .filter(([v]) => v !== 'published')
         .map(
           ([v, t]) =>
             '<label><input type="checkbox" class="shareStatus" value="' +
             v +
             '" ' +
-            (state.statuses.includes(v) ? 'checked' : '') +
+            ((
+              v === 'completed'
+                ? state.statuses.includes('completed') || state.statuses.includes('published')
+                : state.statuses.includes(v)
+            )
+              ? 'checked'
+              : '') +
             '> ' +
             esc(t) +
+            (v === 'completed' &&
+            state.statuses.includes('completed') !== state.statuses.includes('published')
+              ? '（旧授权仅限' +
+                (state.statuses.includes('completed') ? '旧已完成' : '旧已发布') +
+                '；不调整则保留，重新勾选才授权全部）'
+              : '') +
             '</label>',
         )
         .join('') +
@@ -3544,13 +3600,27 @@
       state.revision +
       '。关闭全部共享会撤销所有已公开项目。</p><button id="shareApply">预览并确认设置</button> <button id="shareClose">返回</button>' +
       statusHtml;
+    let completionTouched = false;
+    const completionCheckbox = m.querySelector('.shareStatus[value="completed"]');
+    if (completionCheckbox) {
+      completionCheckbox.indeterminate =
+        state.statuses.includes('completed') !== state.statuses.includes('published');
+      completionCheckbox.onchange = () => {
+        completionTouched = true;
+        completionCheckbox.indeterminate = false;
+      };
+    }
     m.querySelector('#shareClose').onclick = communityDialog;
     m.querySelector('#shareApply').onclick = (e) => {
       if (!e.isTrusted) return;
       try {
         const settings = {
           mode: m.querySelector('#shareMode').value,
-          statuses: [...m.querySelectorAll('.shareStatus:checked')].map((x) => x.value),
+          statuses: mergedShareStatuses(
+            state.statuses,
+            [...m.querySelectorAll('.shareStatus:checked')].map((x) => x.value),
+            completionTouched,
+          ),
           identity: m.querySelector('#shareIdentity').value,
           nickname: m.querySelector('#shareNickname').value.trim(),
           link_policy: m.querySelector('#shareLinkPolicy').value,
@@ -4606,7 +4676,7 @@
         '公开未完成游戏 ' + progressActiveGames(state.projects) + '/50（同一游戏不同语言只计一款）。';
       const p = document.createElement('div');
       p.innerHTML =
-        '<p>待汉化30天，汉化中/待测试90天，已完成、已发布长期有效（从未完成状态转入时须主动确认）。到期后7天宽限，结束后暂停公开；普通自动同步不延长期限。确认当前登记内容可续期或恢复公开。已撤销登记须重新授权。</p><p>同一游戏允许多人登记，不独占汉化权。</p><button id="progressRefresh">重新核对</button><p id="progressFeedback" role="status"></p>' +
+        '<p>待汉化30天，汉化中/待测试90天，已完成长期有效（从未完成状态转入时须主动确认）。到期后7天宽限，结束后暂停公开；普通自动同步不延长期限。确认当前登记内容可续期或恢复公开。已撤销登记须重新授权。</p><p>同一游戏允许多人登记，不独占汉化权。</p><button id="progressRefresh">重新核对</button><p id="progressFeedback" role="status"></p>' +
         (items.length
           ? items
               .map(
@@ -6917,7 +6987,7 @@
             ['all', '不限'],
             ['none', '暂无登记'],
             ['has', '已有登记'],
-            ...Object.entries(CAT_LABELS),
+            ...CAT_DISPLAY_STATES.map((st) => [st, CAT_LABELS[st]]),
             ['unknown', '查询未知'],
             ['stale', '查询过期'],
           ],
@@ -7060,7 +7130,7 @@
     sh.getElementById('tabs').innerHTML = [['all', '全部游戏'], ...STATES.slice(1).map((s) => [s, s])]
       .map(
         ([s, t]) =>
-          `<button data-status="${esc(s)}" class="${filters.status === s ? 'active' : ''}">${esc(t)} (${s === 'all' ? games.filter(isGame).length : games.filter((g) => isGame(g) && g.project?.status === s).length})</button>`,
+          `<button data-status="${esc(s)}" class="${filters.status === s ? 'active' : ''}">${esc(t)} (${s === 'all' ? games.filter(isGame).length : games.filter((g) => isGame(g) && displayProjectStatus(g.project?.status) === s).length})</button>`,
       )
       .join('');
     sh.getElementById('tabs')
@@ -7136,7 +7206,7 @@
       rows
         .map(
           (g) =>
-            `<tr data-id="${g.id}"><td><input type="checkbox" class="choose" ${selected.has(g.id) ? 'checked' : ''}></td><td><div class="gamecell"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(safe(g.image) || cover(g.id))}" alt=""><div><a class="gamename" href="${STORE}app/${g.id}/" target="_blank" rel="noopener noreferrer">${esc(g.name || 'App ' + g.id)}</a><small>AppID ${g.id}${g.enName && g.enName !== g.name ? ' · ' + esc(g.enName) : ''}${g.error ? ` · <span class="rowreason" title="${esc(g.error + (g.failure?.next ? ' · 下次 ' + beijingTime(g.failure.next) : ''))}">${esc(REASONS[g.failure?.reason] || '查询异常')}</span>` : ''}</small></div></div></td><td title="${esc(arr(g.owners).join(', '))}">${sourceLabel(g)}</td><td>${statusHTML(hasLang(g, 6))}</td><td>${statusHTML(hasLang(g, 7))}</td><td><button class="patchBtn" title="查看补丁详情">${esc(patchLabel(g))}</button></td><td><button class="catBtn" title="查看公开社区登记（不同语言分别计数）">${esc(catStatus(g.id, filters.communityLang || 'all', catLookup, catCache, catFailed).label)}</button></td><td class="${g.rate >= 80 ? 'yes' : ''}">${g.rate == null ? '—' : g.rate + '%'}</td><td>${fmt(g.reviews)}</td><td>${esc(g.released || '—')}</td><td>${esc(g.acquired || '—')}</td><td>${esc(g.project?.status || '未处理')}</td><td><button class="mark" ${quickProjectStatus(g.project?.status || '未处理') === null ? 'disabled aria-disabled="true"' : ''} title="${quickProjectStatus(g.project?.status || '未处理') === null ? '已有项目状态，请通过编辑修改' : '加入或移出待汉化'}">${g.project?.status === '待汉化' ? '★' : '☆'}</button> <button class="edit">编辑</button> <button class="singleUpdate" title="单独重新查询此游戏">更新</button></td></tr>`,
+            `<tr data-id="${g.id}"><td><input type="checkbox" class="choose" ${selected.has(g.id) ? 'checked' : ''}></td><td><div class="gamecell"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(safe(g.image) || cover(g.id))}" alt=""><div><a class="gamename" href="${STORE}app/${g.id}/" target="_blank" rel="noopener noreferrer">${esc(g.name || 'App ' + g.id)}</a><small>AppID ${g.id}${g.enName && g.enName !== g.name ? ' · ' + esc(g.enName) : ''}${g.error ? ` · <span class="rowreason" title="${esc(g.error + (g.failure?.next ? ' · 下次 ' + beijingTime(g.failure.next) : ''))}">${esc(REASONS[g.failure?.reason] || '查询异常')}</span>` : ''}</small></div></div></td><td title="${esc(arr(g.owners).join(', '))}">${sourceLabel(g)}</td><td>${statusHTML(hasLang(g, 6))}</td><td>${statusHTML(hasLang(g, 7))}</td><td><button class="patchBtn" title="查看补丁详情">${esc(patchLabel(g))}</button></td><td><button class="catBtn" title="${esc(catStatus(g.id, filters.communityLang || 'all', catLookup, catCache, catFailed).summary + ' · 不同语言分别计数；点击查看全部登记')}">${esc(catStatus(g.id, filters.communityLang || 'all', catLookup, catCache, catFailed, Date.now(), filters.community).label)}</button></td><td class="${g.rate >= 80 ? 'yes' : ''}">${g.rate == null ? '—' : g.rate + '%'}</td><td>${fmt(g.reviews)}</td><td>${esc(g.released || '—')}</td><td>${esc(g.acquired || '—')}</td><td>${esc(displayProjectStatus(g.project?.status))}</td><td><button class="mark" ${quickProjectStatus(g.project?.status || '未处理') === null ? 'disabled aria-disabled="true"' : ''} title="${quickProjectStatus(g.project?.status || '未处理') === null ? '已有项目状态，请通过编辑修改' : '加入或移出待汉化'}">${g.project?.status === '待汉化' ? '★' : '☆'}</button> <button class="edit">编辑</button> <button class="singleUpdate" title="单独重新查询此游戏">更新</button></td></tr>`,
         )
         .join('') ||
       '<tr><td colspan="13" style="padding:30px;text-align:center">没有符合条件的游戏。首次同步时请等待商店数据查询，或选择「不限 / 未知」查看未核实数据。</td></tr>';
@@ -7184,6 +7254,9 @@
     g.project = projectRecord({
       ...g.project,
       ...changes,
+      ...(Object.hasOwn(changes, 'status')
+        ? { status: preserveProjectStatus(previous, changes.status) }
+        : {}),
       deleted: false,
       rev: records[g.id]?.rev || 0,
       changed: new Date().toISOString(),
@@ -7273,7 +7346,8 @@
       key = localDraftKey(me, g.id),
       savedDraft = await draftGet(key);
     if (!opened || account !== me) return;
-    const restored = savedDraft && object(savedDraft.fields) && STATES.includes(savedDraft.fields.status),
+    const restored =
+        savedDraft && object(savedDraft.fields) && STORED_STATES.includes(savedDraft.fields.status),
       p = restored ? editDraftFields(savedDraft.fields) : base;
     const m = modal(
       g.name,
@@ -7375,7 +7449,10 @@
       btn.disabled = true;
       el.textContent = '正在保存…';
       const changed = games
-        .filter((g) => selected.has(g.id) && projectForDisplay(records[g.id]).status !== status)
+        .filter(
+          (g) =>
+            selected.has(g.id) && displayProjectStatus(projectForDisplay(records[g.id]).status) !== status,
+        )
         .map((g) => g.id);
       for (const g of games) if (selected.has(g.id)) setProject(g, { status }, false);
       setStorageStatus('正在保存项目记录…');
@@ -7471,7 +7548,7 @@
       g.rate,
       g.reviews,
       g.released,
-      g.project?.status || '未处理',
+      displayProjectStatus(g.project?.status),
       g.project?.note,
       g.project?.manual,
       g.project?.repo,
