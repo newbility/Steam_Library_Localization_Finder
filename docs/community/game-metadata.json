@@ -1,4 +1,95 @@
 {
   "schema": 1,
-  "games": []
+  "games": [
+    {
+      "appid": 245300,
+      "name": "Disney Epic Mickey 2:  The Power of Two",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 256460,
+      "name": "Cosmic Star Heroine",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 314810,
+      "name": "Randal's Monday",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 317320,
+      "name": "Nelly Cootalot: The Fowl Fleet",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 411000,
+      "name": "Sorcery! Parts 1 and 2",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 445040,
+      "name": "Sorcery! Part 3",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 504800,
+      "name": "Sorcery! Part 4",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 763030,
+      "name": "Nelly Cootalot: Spoonbeaks Ahoy! HD",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 896520,
+      "name": "Stay Out of the House",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 1064460,
+      "name": "Murder House",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 1405440,
+      "name": "The Horror Of Salazar House",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 1413870,
+      "name": "Shadow Man Remastered",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 1668190,
+      "name": "Once Upon a Jester",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 1697720,
+      "name": "The Heilwald Loophole",
+      "alt": "",
+      "checked": 1797340014719
+    },
+    {
+      "appid": 1830720,
+      "name": "MOTHERED - A ROLE-PLAYING HORROR GAME",
+      "alt": "",
+      "checked": 1797340014719
+    }
+  ]
 }
