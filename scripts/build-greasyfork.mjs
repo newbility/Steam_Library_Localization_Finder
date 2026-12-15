@@ -33,7 +33,7 @@ assert(!/\bRELEASE_(?:META|SCRIPT)\b/.test(body),'external update reference rema
 assert(!/^\/\/\s*@(updateURL|downloadURL|installURL|require|resource)\b/m.test(header),'unexpected external metadata');
 assert(!/raw\.githubusercontent\.com\/newbility\/Steam_Library_Localization_Finder\/[^'"\s]+\.user\.js/.test(body),'alternate installation URL remains');
 assert(!/\beval\s*\(|\bnew Function\s*\(/.test(body),'dynamic execution requires review');
-const formatted=await prettier.format(body,{parser:'babel',printWidth:110,singleQuote:true,semi:true});
+const formatted=await prettier.format(body,{parser:'babel',printWidth:110,singleQuote:true,semi:true,quoteProps:'preserve'});
 // Compare parsed semantics before/after formatting. Locations and literal spelling are not semantic.
 function ast(s){
   return JSON.stringify(parse(s,{ecmaVersion:'latest',sourceType:'script'}),(k,v)=>['start','end','raw'].includes(k)?undefined:typeof v==='bigint'?{bigint:v.toString()}:v);
