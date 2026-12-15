@@ -15,13 +15,13 @@ update public.slf_community_projects set progress_confirmed_at=statement_timesta
 create index slf_progress_due on public.slf_community_projects(progress_due_at) where visibility and progress_due_at is not null;
 create function slf_internal.progress_live(q public.slf_community_projects) returns boolean
 language sql stable security invoker set search_path='' as $$
- select q.visibility and (q.progress_due_at is null or q.progress_due_at+interval '7 days'>statement_timestamp())
+ select q.visibility and (q.progress_due_at is null or q.progress_due_at>statement_timestamp()-interval '7 days')
 $$;
 create function slf_internal.progress_state(q public.slf_community_projects) returns text
 language sql stable security invoker set search_path='' as $$
  select case when not q.visibility then 'hidden'
  when q.progress_due_at is null then 'long_term'
- when q.progress_due_at+interval '7 days'<=statement_timestamp() then 'suspended'
+ when q.progress_due_at<=statement_timestamp()-interval '7 days' then 'suspended'
  when q.progress_due_at<=statement_timestamp() then 'due'
  when q.progress_due_at<=statement_timestamp()+interval '7 days' then 'soon' else 'current' end
 $$;
@@ -79,7 +79,7 @@ create trigger slf_progress_capacity after insert or update on public.slf_commun
 -- All individual resolvers independently check actual publication eligibility.
 create function slf_internal.progress_catalog_version() returns text
 language sql stable security invoker set search_path='' as $$
- select (('x'||substr(md5(g.version::text||':'||(select count(*) from public.slf_community_projects q where q.visibility and q.progress_due_at is not null and q.progress_due_at+interval '7 days'<=statement_timestamp())::text),1,16))::bit(64)::bigint::numeric+9223372036854775808::numeric)::text
+ select (('x'||substr(md5(g.version::text||':'||(select count(*) from public.slf_community_projects q where q.visibility and q.progress_due_at is not null and q.progress_due_at<=statement_timestamp()-interval '7 days')::text),1,16))::bit(64)::bigint::numeric+9223372036854775808::numeric)::text
  from slf_internal.catalog_generation g where g.id
 $$;
 -- Renewed suspended registrations receive fresh opaque references.
@@ -388,6 +388,9 @@ create function public.slf_progress_confirm(p_revision bigint,p_entries jsonb) r
 language plpgsql volatile security definer set search_path='' as $$
 declare u uuid:=slf_internal.sharing_uid(); rev bigint; n integer;
 begin
+ if p_entries is null or jsonb_typeof(p_entries)<>'array' then raise sqlstate 'PT400' using message='Invalid progress confirmation';end if;
+ if jsonb_array_length(p_entries) not between 1 and 200 or octet_length(p_entries::text)>30000 then raise sqlstate 'PT400' using message='Invalid progress confirmation';end if;
+ if exists(select 1 from jsonb_array_elements(p_entries) e where jsonb_typeof(e)<>'object' or (e-'appid'-'language')<>'{}'::jsonb or coalesce(e->>'appid','') !~ '^[1-9][0-9]{0,9}$' or coalesce(e->>'language','') not in ('zh-CN','zh-TW')) then raise sqlstate 'PT400' using message='Invalid progress confirmation';end if;
  perform pg_advisory_xact_lock(hashtextextended(u::text,0));
  perform slf_internal.consume_quota('sharing-write:'||u::text,20);
  perform slf_internal.consume_quota('sharing-write:global',300);
