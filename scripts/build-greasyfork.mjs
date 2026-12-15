@@ -22,7 +22,11 @@ function once(s,re,replacement){
 header=once(header,/^\/\/ @name +Steam 游戏库汉化筛选助手$/m,'// @name         Steam 游戏汉化综合助手\n// @name:en      Steam Localization Hub');
 header=once(header,/^\/\/ @updateURL +[^\n]+\n/m,'');
 header=once(header,/^\/\/ @downloadURL +[^\n]+\n/m,'');
-header=once(header,/^\/\/ @description +[^\n]+$/m,'// @description  合并 Steam 个人及家庭游戏库，筛选无中文游戏、查询汉化补丁、管理汉化项目并自愿参与社区共享。可选 GitHub 私人备份。');
+header=once(header,/^\/\/ @description +[^\n]+$/m,'// @description  合并 Steam 个人及家庭游戏库，筛选无中文游戏、查询汉化补丁、管理汉化项目并自愿参与社区共享。可选 GitHub 私人备份。\n// @description:en Merge personal and family Steam libraries, find games without Chinese support, browse translation patches, manage localization projects, and optionally share progress or back up privately to GitHub.');
+for(const match of header.matchAll(/^\/\/ @name:([\w-]+) +\S[^\n]*$/gm)){
+  const prefix='// @description:'+match[1]+' ';
+  assert(header.split('\n').some(line=>line.startsWith(prefix)&&line.slice(prefix.length).trim()),'missing localized description: '+match[1]);
+}
 const version=header.match(/^\/\/ @version +(\d+\.\d+\.\d+)$/m)?.[1];
 assert(version,'only formal three-part versions can be distributed');
 assert(body.includes("VERSION='"+version+"'"),'internal version mismatch');
