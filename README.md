@@ -122,3 +122,12 @@ Preview 10：登记列表导航及间距优化，公开游戏的其他未公开�
 ## V1.1.1 社区公开查询
 
 新增社区状态列、语言/进度筛选、公开登记详情与独立查询页（AppID 或 Steam 商店网址）。公开目录本地匹配，不上传完整游戏库；未知与过期不当作无登记。仅展示是否有发布链接，不展示链接地址。详见 [设计](docs/community-query-design.md)。Preview 1 维护者反馈实机测试无问题；普通用户无需执行迁移。独立查询页：[社区汉化查询](https://newbility.github.io/Steam_Library_Localization_Finder/community/)。详见 [验收记录](docs/acceptance-v1.1.1.md)。
+
+## V1.1.2 社区治理（预览分支发布准备）
+
+正式版仍为 V1.1.1。预览版已完成阶段实机验收，主界面直接提供「社区账号」和「社区通知」。已完成、已发布长期有效；待汉化30天、汉化中与待测试90天，7天宽限；未完成公开游戏50款上限。公开查询页新增 Steam 封面、名称、AppID、名称搜索及登记详情弹窗，按实时规则处理外链及风险提醒。普通用户不需要执行 SQL。最终审计新增第十六份迁移（仅维护者部署），尚未合并正式分支。
+
+- [社区使用说明](docs/community-user-guide.md)
+- [隐私与数据说明](docs/privacy.md)
+- [管理员操作手册](docs/community-admin-guide.md)
+- [最终综合审计](docs/final-audit-v1.1.2.md)
