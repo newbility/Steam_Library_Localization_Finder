@@ -64,5 +64,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),m=require('../d
  assert(m.adminRoute('/rest/v1/rpc/slf_admin_identity_lookup'));
  console.log('PASS: GitHub display identity and exact-ID authorization confirmation');
 
+
+ const sanctionCase='00000000-0000-0000-0000-000000000321';
+ assert.deepEqual(m.sanctionOptions('reviewer',true).map(x=>x[0]),['warning','report','link']);
+ assert.deepEqual(m.sanctionOptions('reviewer',false),[]);
+ assert.equal(m.sanctionPayload('superadmin',null,'123','community','permanent','reason').p_days,null);
+ assert.equal(m.sanctionPayload('reviewer',sanctionCase,null,'link','1','reason').p_days,1);
+ assert.equal(m.sanctionPayload('admin',null,'123','warning','7','reason').p_days,null);
+ for(const args of [['admin',null,'123','community','permanent','reason'],['reviewer',null,'123','warning','1','reason'],['reviewer',sanctionCase,null,'link','2','reason'],['admin',null,'123','registration','31','reason'],['superadmin',null,'123','link','permanent','reason'],['admin',sanctionCase,'123','report','7','reason'],['admin',null,'123','report','0','reason'],['admin',null,'123','report','7',' ']])assert.throws(()=>m.sanctionPayload(...args));
+ assert(m.can('reviewer','appeals'));assert(m.can('admin','sanctions'));assert(m.adminRoute('/rest/v1/rpc/slf_admin_sanction_issue'));assert(m.adminRoute('/rest/v1/rpc/slf_admin_appeal_decide'));
+ console.log('PASS: sanction role policy, scope, duration and explicit target validation');
+
  console.log('PASS: admin role presentation, fixed endpoint transport, safe rule payloads, PKCE and session storage boundaries');
 })().catch(e=>{console.error(e);process.exitCode=1;});
