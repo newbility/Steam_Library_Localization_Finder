@@ -19,3 +19,5 @@
 #detailRows button{margin:3px 6px 3px 0}
 @media(max-width:820px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls label:first-child{grid-column:1/-1}.query-actions{grid-column:1/-1}.game-cover{width:92px;height:35px}}
 @media(max-width:420px){#detail{padding:14px}.game-cell{gap:8px;min-width:180px}}
+
+html{scrollbar-gutter:stable}body:has(#detail[open]){overflow:hidden}
