@@ -110,7 +110,12 @@ jobs:
             new=$(sed -nE 's|^// @version +([0-9]+\.[0-9]+\.[0-9]+)$|\1|p' "$RUNNER_TEMP/steam-localization-hub.user.js")
             test -n "$old" && test -n "$new"
             if [[ "$old" == "$new" ]]; then
-              cmp "$dest/steam-localization-hub.user.js" "$RUNNER_TEMP/steam-localization-hub.user.js"
+              # One-time correction of unpublished 1.1.2 localized metadata only.
+              if ! cmp -s "$dest/steam-localization-hub.user.js" "$RUNNER_TEMP/steam-localization-hub.user.js"; then
+                test "$new" = "1.1.2"
+                ! grep -q '^// @description:en ' "$dest/steam-localization-hub.user.js"
+                sed '/^\/\/ @description:en /d' "$RUNNER_TEMP/steam-localization-hub.user.js" | cmp - "$dest/steam-localization-hub.user.js"
+              fi
             else
               test "$(printf '%s\n' "$old" "$new" | sort -V | tail -n 1)" = "$new"
             fi
