@@ -75,5 +75,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),m=require('../d
  assert(m.can('reviewer','appeals'));assert(m.can('admin','sanctions'));assert(m.adminRoute('/rest/v1/rpc/slf_admin_sanction_issue'));assert(m.adminRoute('/rest/v1/rpc/slf_admin_appeal_decide'));
  console.log('PASS: sanction role policy, scope, duration and explicit target validation');
 
+
+ assert(m.adminErrorMessage(404,'GitHub account must sign in first').includes('未找到该 GitHub 账号的社区登录记录'));
+ assert(m.adminErrorMessage(403,'Independent higher administrator required').includes('不能处罚本人'));
+ assert(m.adminErrorMessage(403,'Independent appeal reviewer required').includes('原处罚人不能驳回'));
+ assert(!m.adminErrorMessage(500,'secret database internal detail').includes('secret'));
+ assert(!m.adminErrorMessage(400,'constructor').includes('function'));
+ assert(m.adminSessionError({status:403,serverMessage:'Administrator permission required'}));
+ assert(m.adminSessionError({status:401}));assert(!m.adminSessionError({status:403,serverMessage:'Independent higher administrator required'}));
+ await assert.rejects(m.request('/rest/v1/rpc/slf_admin_sanction_target',{},'fake',async()=>({ok:false,status:404,json:async()=>({message:'GitHub account must sign in first'})})),e=>e.status===404&&e.serverMessage==='GitHub account must sign in first'&&e.message.includes('社区登录记录'));
+ await assert.rejects(m.request('/rest/v1/rpc/slf_admin_sanction_target',{},'fake',async()=>({ok:false,status:403,json:async()=>({message:'Independent higher administrator required'})})),e=>!m.adminSessionError(e)&&e.message.includes('不能处罚本人'));
+ console.log('PASS: Chinese admin API errors and authorization/session distinction');
+
  console.log('PASS: admin role presentation, fixed endpoint transport, safe rule payloads, PKCE and session storage boundaries');
 })().catch(e=>{console.error(e);process.exitCode=1;});
