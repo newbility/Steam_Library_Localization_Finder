@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),m=require('../docs/admin/admin.js');
 (async()=>{
- assert.deepEqual(m.readIdentity({github_id:'4529925',role:'superadmin'}),{github_id:'4529925',role:'superadmin'});
+ assert.deepEqual(m.readIdentity({github_id:'4529925',role:'superadmin'}),{github_id:'4529925',role:'superadmin',github_username:null,github_display_name:null});
  for(const x of [{github_id:'name',role:'superadmin'},{github_id:'1',role:'owner'},null])assert.throws(()=>m.readIdentity(x));
  assert(m.can('reviewer','cases'));assert(m.can('reviewer','unknown'));assert(!m.can('reviewer','rules'));assert(!m.can('admin','roles'));assert(m.can('superadmin','audit'));assert(!m.can('user','cases'));
  assert.equal(m.callbackURL('http://localhost:18765','/admin/'),'http://localhost:18765/admin/');assert.equal(m.callbackURL('https://newbility.github.io','/Steam_Library_Localization_Finder/admin/'),'https://newbility.github.io/Steam_Library_Localization_Finder/admin/');assert.throws(()=>m.callbackURL('https://example.com','/admin/'));assert.throws(()=>m.callbackURL('http://localhost:18766','/admin/'));assert(m.adminRoute('/rest/v1/rpc/slf_admin_role_set'));assert(!m.adminRoute('/rest/v1/slf_profiles'));assert(!m.adminRoute('https://other.example/'));
@@ -51,6 +51,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),m=require('../d
  assert.equal(m.checkedRuleReason('行一\r\n行二'),'行一\n行二');
  assert.throws(()=>m.checkedRuleReason('a'.repeat(1001)));assert.throws(()=>m.checkedRuleReason('a\tb'));
  console.log('PASS: rule save requires reason, automatically previews new or changed rule, validates preview count and reuses matching preview');
+
+
+ const named=m.readIdentity({github_id:'4529925',role:'superadmin',github_username:'newbility',github_display_name:'个人名称'});
+ assert.equal(m.identityLabel(named.github_id,named),'@newbility · 个人名称 · GitHub ID 4529925');
+ assert.equal(m.identityLabel('1',{github_username:'example',github_display_name:'Example'}),'@example · GitHub ID 1');
+ assert.equal(m.identityLabel('1',{github_username:'fake name',github_display_name:'\u202efake'}),'GitHub ID 1');
+ assert.equal(m.identityLabel('1',null),'GitHub ID 1');
+ assert.equal(m.readIdentityLookup({github_id:'1',role:null,github_username:'example'},'1').role,null);
+ assert.throws(()=>m.readIdentityLookup({github_id:'2',role:'reviewer'},'1'));
+ assert.throws(()=>m.readIdentityLookup({github_id:'1',role:'owner'},'1'));
+ assert(m.adminRoute('/rest/v1/rpc/slf_admin_identity_lookup'));
+ console.log('PASS: GitHub display identity and exact-ID authorization confirmation');
 
  console.log('PASS: admin role presentation, fixed endpoint transport, safe rule payloads, PKCE and session storage boundaries');
 })().catch(e=>{console.error(e);process.exitCode=1;});
