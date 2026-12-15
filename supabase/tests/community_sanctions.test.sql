@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(63);
+select plan(66);
 insert into auth.users(id,aud,role,email) values
  ('00000000-0000-0000-0000-000000000141','authenticated','authenticated','s-super@example.invalid'),
  ('00000000-0000-0000-0000-000000000142','authenticated','authenticated','s-admin@example.invalid'),
@@ -74,7 +74,10 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000142","role":"authenticated","is_anonymous":false}',true);
 select throws_ok($$select public.slf_admin_appeal_decide(current_setting('test.s_appeal')::uuid,false,'test')$$,'42501','Independent appeal reviewer required','issuer cannot reject own appeal');
 select is(public.slf_admin_overview()->>'pending_appeals','1','pending appeal counted for moderator');
+select is(public.slf_admin_appeals()->0->>'can_accept','true','issuer may correct own sanction');
+select is(public.slf_admin_appeals()->0->>'can_independent_review','false','issuer cannot reject own appeal in UI');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000141","role":"authenticated","is_anonymous":false}',true);
+select is(public.slf_admin_appeals()->0->>'can_independent_review','true','independent superadmin may reject appeal');
 select is(public.slf_admin_appeal_decide(current_setting('test.s_appeal')::uuid,true,'corrected')->>'ok','true','independent appeal accepted');
 select is(public.slf_admin_overview()->>'pending_appeals','0','decided appeal leaves pending count');
 select throws_ok($$select public.slf_admin_appeal_decide(current_setting('test.s_appeal')::uuid,true,'again')$$,'PT409','Appeal already decided','appeal decision immutable');
