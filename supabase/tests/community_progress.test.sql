@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(59);
+select plan(62);
 insert into auth.users(id,aud,role,email) values
  ('00000000-0000-0000-0000-000000000161','authenticated','authenticated','p-owner@example.invalid'),
  ('00000000-0000-0000-0000-000000000162','authenticated','authenticated','p-other@example.invalid');
@@ -12,14 +12,15 @@ select ok(not has_function_privilege('anon','public.slf_progress_confirm(bigint,
 select ok(not has_function_privilege('authenticated','slf_internal.confirm_progress_rows(uuid,jsonb)','EXECUTE'),'internal confirmation inaccessible');
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000161","role":"authenticated","is_anonymous":false}',true);
-select is(public.slf_sharing_apply_v2(0,'{"mode":"auto","statuses":["planned","translating","testing","completed","published"],"identity":"anonymous","nickname":"","link_policy":"own"}','[{"appid":9301,"language":"zh-CN","status":"planned","choice":"share"},{"appid":9301,"language":"zh-TW","status":"testing","choice":"share"},{"appid":9302,"language":"zh-CN","status":"completed","choice":"share","release_url":"https://github.com/u/r/releases/tag/v1"},{"appid":9303,"language":"zh-CN","status":"published","choice":"share"}]')->>'revision','1','explicit initial publications');
-select is(public.slf_my_notice_summary()->>'active_games','1','two languages count one active game; completed and published excluded');
+select is(public.slf_sharing_apply_v2(0,'{"mode":"auto","statuses":["planned","translating","testing","completed","published"],"identity":"anonymous","nickname":"","link_policy":"own"}','[{"appid":9301,"language":"zh-CN","status":"planned","choice":"share"},{"appid":9301,"language":"zh-TW","status":"testing","choice":"share"},{"appid":9302,"language":"zh-CN","status":"testing","choice":"share","release_url":"https://github.com/u/r/releases/tag/v1"},{"appid":9303,"language":"zh-CN","status":"published","choice":"share"},{"appid":9304,"language":"zh-CN","status":"completed","choice":"share"}]')->>'revision','1','explicit initial publications');
+select is(public.slf_my_notice_summary()->>'active_games','2','two languages count one active game; completed and published excluded');
 select throws_ok($$select public.slf_progress_confirm(1,'[]')$$,'PT400','Invalid progress confirmation','empty confirmation denied');
 select throws_ok($$select public.slf_progress_confirm(1,'[{"appid":9301,"language":"zh-CN","private_note":"must not send"}]')$$,'PT400','Invalid progress confirmation','confirmation accepts only appid and language');
 select is((select extract(day from progress_due_at-progress_confirmed_at)::int from public.slf_community_projects where appid=9301 and language='zh-CN'),30,'planned window');
 select is((select extract(day from progress_due_at-progress_confirmed_at)::int from public.slf_community_projects where appid=9301 and language='zh-TW'),90,'testing window');
-select is((select extract(day from progress_due_at-progress_confirmed_at)::int from public.slf_community_projects where appid=9302),180,'completed window');
+select is((select extract(day from progress_due_at-progress_confirmed_at)::int from public.slf_community_projects where appid=9302),90,'testing window');
 select is((select progress_due_at from public.slf_community_projects where appid=9303),null::timestamptz,'published no deadline');
+select is((select progress_due_at from public.slf_community_projects where appid=9304),null::timestamptz,'completed no deadline');
 select set_config('test.p_clock',(select progress_confirmed_at::text from public.slf_community_projects where appid=9301 and language='zh-CN'),true);
 select set_config('test.p_due',(select progress_due_at::text from public.slf_community_projects where appid=9301 and language='zh-CN'),true);
 select is(public.slf_sharing_auto(1,'[{"appid":9301,"language":"zh-CN","status":"translating"}]')->>'revision','2','automatic status change');
@@ -34,14 +35,14 @@ select set_config('test.p_report',(select report_ref::text from public.slf_commu
 select set_config('test.p_version',public.slf_catalog_page()->>'version',true);
 reset role;
 -- Simulate the initial confirmation time, not the client clock.
-update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '181 days' where appid=9302;
+update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '91 days' where appid=9302;
 set local role authenticated;
-select is(public.slf_catalog_link_details_v3(9302)->'rows'->0->>'status','completed','grace retains public registration');
+select is(public.slf_catalog_link_details_v3(9302)->'rows'->0->>'status','testing','grace retains public registration');
 select is(public.slf_my_notice_summary()->'progress'->0->>'state','due','owner sees due reminder');
 select set_config('test.p_grace_version',public.slf_catalog_page()->>'version',true);
 reset role;
 select set_config('test.p_generation',(select version::text from slf_internal.catalog_generation where id),true);
-update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '188 days' where appid=9302;
+update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '98 days' where appid=9302;
 -- Restore raw generation in this rollback-only test to isolate the time component.
 update slf_internal.catalog_generation set version=current_setting('test.p_generation')::bigint where id;
 select isnt(slf_internal.progress_catalog_version(),current_setting('test.p_grace_version'),'time-driven expiry invalidates cache even without generation increment');
@@ -65,11 +66,12 @@ select is(public.slf_sharing_apply(0,'{"mode":"manual","statuses":[],"identity":
 select throws_ok($$select public.slf_progress_confirm(1,'[{"appid":9302,"language":"zh-CN"}]')$$,'PT409','No eligible community registration to confirm','cannot confirm another owner');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000161","role":"authenticated","is_anonymous":false}',true);
 select is(public.slf_my_notice_summary()->'progress'->0->>'state','suspended','owner sees paused registration');
-select is(public.slf_sharing_auto(4,'[{"appid":9302,"language":"zh-CN","status":"published"}]')->>'revision','5','old sync can change status but not resume');
+select is(public.slf_sharing_auto(4,'[{"appid":9302,"language":"zh-CN","status":"completed"}]')->>'revision','5','old sync can change status but not resume');
 select is(jsonb_array_length(public.slf_catalog_details(9302)->'rows'),0,'automatic status change cannot resume');
 select throws_ok($$select public.slf_progress_confirm(4,'[{"appid":9302,"language":"zh-CN"}]')$$,'PT409','Sharing revision changed; review again','stale revision denied');
 select is(public.slf_progress_confirm(5,'[{"appid":9302,"language":"zh-CN"}]')->>'revision','6','explicit confirm resumes');
 select is(jsonb_array_length(public.slf_catalog_details(9302)->'rows'),1,'public after explicit confirm');
+select is((select progress_due_at from public.slf_community_projects where appid=9302),null::timestamptz,'explicit completed has no deadline');
 select isnt((select link_ref::text from public.slf_community_projects where appid=9302),current_setting('test.p_link'),'resume rotates link reference');
 select isnt((select report_ref::text from public.slf_community_projects where appid=9302),current_setting('test.p_report'),'resume rotates report reference');
 select is(public.slf_sharing_revoke(false,'[{"appid":9302,"language":"zh-CN"}]')->>'revision','7','withdraw still supported');
@@ -89,13 +91,14 @@ select is(public.slf_my_notice_summary()->>'active_games','49','suspended regist
 select is(public.slf_sharing_apply(12,null,'[{"appid":9503,"language":"zh-CN","status":"planned","choice":"share"}]')->>'revision','13','freed capacity can be used');
 select throws_ok($$select public.slf_progress_confirm(13,'[{"appid":9403,"language":"zh-CN"}]')$$,'PT409','Active community game limit reached','restoring suspended game obeys capacity');
 reset role;
-update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '188 days' where appid=9501;
+update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '400 days' where appid=9501;
+select ok(slf_internal.progress_live(q),'completed remains live beyond previous 180 days') from public.slf_community_projects q where appid=9501;
 insert into slf_internal.sanctions(github_id,scope,reason,issued_by,ends_at) values('100161','registration','test-only restriction fixture','100162',now()+interval '1 day');
 set local role authenticated;
-select throws_ok($$select public.slf_progress_confirm(13,'[{"appid":9501,"language":"zh-CN"}]')$$,'PT403','New community registration restricted','progress confirmation cannot bypass registration sanction');
-select throws_ok($$select public.slf_sharing_apply_v2(13,null,'[{"appid":9501,"language":"zh-CN","status":"completed","choice":"share"}]')$$,'PT403','New community registration restricted','new explicit sharing route cannot bypass sanction');
-select is(public.slf_sharing_revoke(false,'[{"appid":9501,"language":"zh-CN"}]')->>'revision','14','suspended registration can be withdrawn even during sanction');
-select is(jsonb_array_length(public.slf_catalog_details(9501)->'rows'),0,'withdrawn expired registration stays hidden');
+select throws_ok($$select public.slf_progress_confirm(13,'[{"appid":9403,"language":"zh-CN"}]')$$,'PT403','New community registration restricted','progress confirmation cannot bypass registration sanction');
+select throws_ok($$select public.slf_sharing_apply_v2(13,null,'[{"appid":9403,"language":"zh-CN","status":"completed","choice":"share"}]')$$,'PT403','New community registration restricted','new explicit sharing route cannot bypass sanction');
+select is(public.slf_sharing_revoke(false,'[{"appid":9403,"language":"zh-CN"}]')->>'revision','14','suspended registration can be withdrawn even during sanction');
+select is(jsonb_array_length(public.slf_catalog_details(9403)->'rows'),0,'withdrawn expired registration stays hidden');
 reset role;
 select * from finish();
 rollback;
