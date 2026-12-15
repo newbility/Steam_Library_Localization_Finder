@@ -11,8 +11,8 @@
 ## 1. 安装与启动
 
 1. 安装浏览器扩展 [Tampermonkey](https://www.tampermonkey.net/)。
-2. 打开[正式安装主页](https://newbility.github.io/Steam_Library_Localization_Finder/)，点击一键安装 / 更新；也可直接[安装正式脚本](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js)。
-3. 在油猴确认界面点击安装。已有用户会看到重新安装或更新，无需卸载旧脚本；脚本安装名仍为旧名称，以兼容原有数据与更新。推荐先导出 JSON。
+2. 打开[正式安装主页](https://newbility.github.io/Steam_Library_Localization_Finder/)，选择 GitHub 安装或 [Greasy Fork 安装](https://greasyfork.org/zh-CN/scripts/611026)；也可直接[安装 GitHub 正式脚本](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js)。
+3. 在油猴确认界面点击安装。已有用户会看到重新安装或更新，无需卸载旧脚本；GitHub 版保留旧安装名称；Greasy Fork 版采用新名称。切换渠道前请导出 JSON 并禁用原脚本，避免两份同时运行；必要时重新登录及配置私人备份。
 
 ![油猴脚本安装确认](screenshots/v1.1.2/01-install.webp)
 
