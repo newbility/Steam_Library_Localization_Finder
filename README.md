@@ -1,8 +1,30 @@
-# Steam 游戏库汉化筛选助手
+<div align="center">
 
-Steam Library Localization Finder · V1.1.1
+# Steam 游戏汉化综合助手
 
-将个人游戏库和 Steam 家庭共享游戏库合并，以列表方式筛选无官方中文、未收录汉化补丁的游戏，辅助挑选汉化项目。
+Steam Localization Hub
+
+**游戏库汉化筛选 · 汉化项目管理 · 汉化社区**
+
+发现值得汉化的游戏，管理自己的汉化计划，共享社区汉化成果。
+
+[![构建测试](https://github.com/newbility/Steam_Library_Localization_Finder/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/newbility/Steam_Library_Localization_Finder/actions/workflows/release.yml)
+[![最新版本](https://img.shields.io/github/v/release/newbility/Steam_Library_Localization_Finder?label=%E7%89%88%E6%9C%AC)](https://github.com/newbility/Steam_Library_Localization_Finder/releases/latest)
+[![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](LICENSE)
+
+[![安装](https://img.shields.io/badge/%E5%AE%89%E8%A3%85-%E5%9C%A8%E7%BA%BF%E9%A1%B5-2677aa?logo=steam&logoColor=white)](https://newbility.github.io/Steam_Library_Localization_Finder/)
+[![社区](https://img.shields.io/badge/%E7%A4%BE%E5%8C%BA-%E6%B1%89%E5%8C%96%E6%9F%A5%E8%AF%A2-208b7b)](https://newbility.github.io/Steam_Library_Localization_Finder/community/)
+[![教程](https://img.shields.io/badge/%E6%95%99%E7%A8%8B-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E-406b9b)](docs/community-user-guide.md)
+[![更新](https://img.shields.io/badge/%E6%9B%B4%E6%96%B0-%E6%97%A5%E5%BF%97-64748b?logo=git&logoColor=white)](CHANGELOG.md)
+[![问题](https://img.shields.io/badge/%E9%97%AE%E9%A2%98-%E5%8F%8D%E9%A6%88-8250df?logo=github&logoColor=white)](https://github.com/newbility/Steam_Library_Localization_Finder/issues)
+
+[安装与更新](#安装与自动更新) · [功能](#功能) · [界面截图](#实际界面截图v105) · [社区使用说明](docs/community-user-guide.md) · [隐私与数据](docs/privacy.md)
+
+</div>
+
+---
+
+> 原名「Steam 游戏库汉化筛选助手」（Steam Library Localization Finder）。V1.1.2 起更新对外名称；保留原脚本安装标识、仓库路径和数据存储标识，已有用户可原位更新。
 
 ## 安装与自动更新
 
@@ -95,15 +117,15 @@ HTTP 401 会持久暂停该令牌的同步请求；重新配置有效令牌后�
 
 ## V1.0.9 社区身份基础
 
-已绑定专用 Supabase 项目的客户端公开配置；仅在用户主动操作社区账号时请求，数据库与 OAuth 已完成真实环境部署和用户验收。登录仅使用 GitHub OAuth PKCE，不申请仓库 scope，不使用个人备份 Token；私有项目数据、SteamID 和游戏库不会上传。V1.1.0 已支持自愿社区登记。部署说明见 [社区服务配置](docs/community-setup.md)。
+已绑定专用 Supabase 项目的客户端公开配置；社区服务仅用于公开查询及用户授权的社区功能，数据库与 OAuth 已完成真实环境部署和用户验收。登录仅使用 GitHub OAuth PKCE，不申请仓库 scope，不使用个人备份 Token；私有项目数据、SteamID 和游戏库不会上传。V1.1.0 已支持自愿社区登记。部署说明见 [社区服务配置](docs/community-setup.md)。
 
 V1.0.9 Preview 2 用户实机 18/18 通过，见 [验收记录](docs/acceptance-v1.0.9.md)。Preview 3 已通过新增的6项实机回归验收，补充社区 RPC 固定分钟配额（匿名共享120、登录账号60、索引全局600、身份查询账号30/全局600）；429 查询冷却60秒。新增迁移已由管理员执行成功。不是按 IP 限流或抗 DDoS，匿名共享额度可能被耗尽。
 
 ## V1.1.0 社区自愿登记（可选）
 
-进入设置 → 社区账号与服务，登录 GitHub 后可选择逐个授权或按状态自动共享。默认关闭、匿名身份及不公开链接；首次批量登记须预览确认。可自愿公开 AppID、目标语言、项目进度、昵称或 GitHub 用户名及发布链接。若选择自动引用自己的发布链接，符合授权范围的后续链接修改也可能公开；不填写链接仍可登记。第三方链接和私人备注不会自动公开。
+点击主界面「社区账号」进入社区账号与服务，登录 GitHub 后可选择逐个授权或按状态自动共享。默认关闭、匿名身份及不公开链接；首次批量登记须预览确认。可自愿公开 AppID、目标语言、项目进度、昵称或 GitHub 用户名及发布链接。若选择自动引用自己的发布链接，符合授权范围的后续链接修改也可能公开；不填写链接仍可登记。第三方链接和私人备注不会自动公开。
 
-「我的社区登记」按游戏分组，支持逐语言编辑和撤销；服务器确认前离线撤销仍可能公开。撤销保护标记继续保留。公开信息可能被第三方复制，撤销不能删除他人的历史副本。社区管理员可访问服务所需身份资料；公开匿名不等于对管理员匿名。不要公开私人仓库、内部测试地址或含凭据的链接。HTTPS 不代表链接或补丁安全，本版本未提供恶意链接检测，链接仅文本展示于本人管理列表。V1.1.1 已支持其他用户的公开登记查询。
+「我的社区登记」按游戏分组，支持逐语言编辑和撤销；服务器确认前离线撤销仍可能公开。撤销保护标记继续保留。公开信息可能被第三方复制，撤销不能删除他人的历史副本。社区管理员可访问服务所需身份资料；公开匿名不等于对管理员匿名。不要公开私人仓库、内部测试地址或含凭据的链接。HTTPS 不代表链接或补丁安全，当前 V1.1.2 提供域名与路径规则、风险提醒及举报，不验证文件内容安全。
 
 维护者实机确认 Preview 10 无其他问题，详见 [验收记录](docs/acceptance-v1.1.0.md) 和 [共享设计](docs/sharing-design.md)。普通使用者无需创建 Supabase 项目或执行 SQL。自行部署者按 [社区服务配置](docs/community-setup.md) 应用迁移。
 
@@ -122,3 +144,12 @@ Preview 10：登记列表导航及间距优化，公开游戏的其他未公开�
 ## V1.1.1 社区公开查询
 
 新增社区状态列、语言/进度筛选、公开登记详情与独立查询页（AppID 或 Steam 商店网址）。公开目录本地匹配，不上传完整游戏库；未知与过期不当作无登记。仅展示是否有发布链接，不展示链接地址。详见 [设计](docs/community-query-design.md)。Preview 1 维护者反馈实机测试无问题；普通用户无需执行迁移。独立查询页：[社区汉化查询](https://newbility.github.io/Steam_Library_Localization_Finder/community/)。详见 [验收记录](docs/acceptance-v1.1.1.md)。
+
+## V1.1.2 社区治理
+
+本版已完成阶段实机验收，主界面直接提供「社区账号」和「社区通知」。已完成、已发布长期有效；待汉化30天、汉化中与待测试90天，7天宽限；未完成公开游戏50款上限。公开查询页新增 Steam 封面、名称、AppID、名称搜索及登记详情弹窗，按实时规则处理外链及风险提醒。普通用户不需要执行 SQL。最终审计新增第十六份迁移（仅维护者部署），维护者已确认执行成功。
+
+- [社区使用说明](docs/community-user-guide.md)
+- [隐私与数据说明](docs/privacy.md)
+- [管理员操作手册](docs/community-admin-guide.md)
+- [最终综合审计](docs/final-audit-v1.1.2.md)

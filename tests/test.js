@@ -63,3 +63,19 @@ assert.equal(beijingTime('12/13/2026, 3:16:14 AM'),'12/13/2026, 3:16:14 AM（旧
 assert.equal(beijingTime(''),'时间未知');
 }
 console.log('PASS: fixed Beijing operation timestamps across browser timezones, midnight rollover, legacy unknown timezone');
+
+const statSource=require('node:fs').readFileSync(require.resolve('../steam-library-localization-finder.user.js'),'utf8');
+assert(statSource.includes("['历史排除 AppID',Object.keys(excluded).length,"));
+assert(!statSource.includes("['已排除 AppID（历史）',"));
+assert(statSource.includes('.stat-label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'));
+assert(statSource.includes('title="${esc(tip||k)}"><span class="stat-label">${esc(k)}</span>'));
+console.log('PASS: compact single-line statistic titles and unchanged historical exclusion count');
+
+const toolbarMarkup=statSource.slice(statSource.indexOf('function mount(){'),statSource.indexOf('</header>',statSource.indexOf('function mount(){')));
+assert(toolbarMarkup.includes('<button id="communitySettings">社区账号</button><button id="mainGovernance">社区通知</button>'));
+assert.equal((statSource.match(/id="communitySettings"/g)||[]).length,1);
+assert(statSource.includes("on('communitySettings','click',e=>{if(e.isTrusted)communityDialog();});"));
+const settingsSource=statSource.slice(statSource.indexOf('function settings(){'),statSource.indexOf('function download(',statSource.indexOf('function settings(){')));
+assert(!settingsSource.includes('communitySettings'));
+assert(settingsSource.includes('id="cloudSettings"'));
+console.log('PASS: main toolbar community account entry, no duplicate settings button, private backup entry retained');

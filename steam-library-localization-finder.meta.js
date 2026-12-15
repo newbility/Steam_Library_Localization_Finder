@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Steam 游戏库汉化筛选助手
 // @namespace    https://store.steampowered.com/
-// @version      1.1.1
+// @version      1.1.2
 // @homepageURL  https://github.com/newbility/Steam_Library_Localization_Finder
 // @supportURL   https://github.com/newbility/Steam_Library_Localization_Finder/issues
 // @updateURL    https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.meta.js
 // @downloadURL  https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js
 // @license      MIT
-// @description  个人及家庭库、官方语言、联网汉化索引、候选项目管理
+// @description  Steam 游戏汉化综合助手：游戏库汉化筛选 · 汉化项目管理 · 汉化社区
 // @match        https://store.steampowered.com/account/familymanagement*
 // @match        https://newbility.github.io/Steam_Library_Localization_Finder/auth/callback.html*
 // @grant        GM_xmlhttpRequest

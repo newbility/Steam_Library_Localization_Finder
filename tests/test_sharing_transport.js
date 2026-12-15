@@ -13,7 +13,7 @@ context.sessionUid=()=>sessionUid;
 context.mockRequest=async(path,body,token)=>{assert.equal(token,'mock');calls.push({path,body:structuredClone(body)});if(offline)throw Error('offline');if(rate)throw Object.assign(Error('rate'),{status:429});if(path.endsWith('slf_sharing_revoke')){remote.revision++;if(body.p_all)remote.mode='off';remote.projects=remote.projects.map(p=>body.p_all||body.p_entries.some(e=>e.appid===p.appid&&e.language===p.language)?{...p,visible:false,choice:'never'}:p);return structuredClone(remote);}
 if(body.p_revision!==remote.revision)throw Object.assign(Error('conflict'),{status:409});
 if(path.endsWith('slf_sharing_auto')){for(const e of body.p_entries){assert.deepEqual(Object.keys(e).sort(),['appid','language','status']);const old=remote.projects.find(p=>p.appid===e.appid&&p.language===e.language);if(old?.choice==='never')continue;if(old){old.status=e.status;old.visible=!!e.status;}else remote.projects.push({...e,choice:'inherit',visible:!!e.status});}remote.revision++;return structuredClone(remote);}
-if(path.endsWith('slf_sharing_apply')){remote.revision++;return structuredClone(remote);}throw Error('unexpected path');};
+if(path.endsWith('slf_sharing_apply_v2')){remote.revision++;return structuredClone(remote);}throw Error('unexpected path');};
 vm.createContext(context);const entry=src.lastIndexOf("if(location.origin==='https://newbility.github.io'");assert(entry>0);vm.runInContext(src.slice(0,entry)+hook+'\n})();',context);
 const api=context.api,key=api.sharingDeviceKey(me),sessionKey='slf-community-session-v1:'+me;
 function device(){return mem.get(key);}function arm(){mem.set(key,{uid,state:structuredClone(remote),lang:'zh-CN',ids:[],changes:{},revokes:[],revokeAll:false,blocked:false});}

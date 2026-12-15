@@ -1,12 +1,13 @@
 name: Test and release userscript
 on:
   push:
-    branches: [main, preview-v1.0.8, preview-v1.0.9, preview-v1.1.0, preview-v1.1.1]
+    branches: [main, preview-v1.0.8, preview-v1.0.9, preview-v1.1.0, preview-v1.1.1, preview-v1.1.2]
     paths:
       - '*.user.js'
       - '*.meta.js'
       - 'tests/**'
       - 'docs/community/**'
+      - 'docs/admin/**'
       - '.github/workflows/release.yml'
   pull_request:
     branches: [main]
@@ -38,6 +39,13 @@ jobs:
       - run: node tests/test_catalog.js
       - run: node --check docs/community/catalog.js
       - run: node tests/test_catalog_page.js
+      - name: Install pinned browser test dependency
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+      - name: Test public catalog links in Chromium
+        run: node tests/test_catalog_browser.js
+      - run: node tests/test_link_governance.js
+      - run: node --check docs/admin/admin.js
+      - run: node tests/test_admin.js
   release:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -57,5 +65,9 @@ jobs:
           if gh release view "v$version" >/dev/null 2>&1; then
             echo "Release v$version already exists; not overwriting"
           else
-            gh release create "v$version" steam-library-localization-finder.user.js steam-library-localization-finder.meta.js --target "$GITHUB_SHA" --title "V$version" --notes "See CHANGELOG.md for details."
+            if [[ -f "docs/release-v$version.md" ]]; then
+              gh release create "v$version" steam-library-localization-finder.user.js steam-library-localization-finder.meta.js --target "$GITHUB_SHA" --title "V$version" --notes-file "docs/release-v$version.md"
+            else
+              gh release create "v$version" steam-library-localization-finder.user.js steam-library-localization-finder.meta.js --target "$GITHUB_SHA" --title "V$version" --notes "See CHANGELOG.md for details."
+            fi
           fi

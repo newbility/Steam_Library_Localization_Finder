@@ -1,0 +1,36 @@
+name: Refresh public game names
+on:
+  push:
+    branches: [main, preview-v1.1.2]
+    paths:
+      - 'scripts/update-community-game-metadata.js'
+      - '.github/workflows/community-game-metadata.yml'
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: slf-game-metadata-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/preview-v1.1.2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/update-community-game-metadata.js
+      - name: Commit public game name cache only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- docs/community/game-metadata.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh public community game names'
+          git push origin "HEAD:$GITHUB_REF"
