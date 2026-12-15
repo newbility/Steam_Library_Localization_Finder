@@ -4,3 +4,5 @@
 
 /* Readable audit summaries; raw evidence stays available on demand. */
 .audit-line{margin:4px 0}.audit-raw{margin-top:10px;border-top:1px solid #34485d;padding-top:8px}.audit-raw summary{cursor:pointer;color:#aebfd0;font-size:13px}.audit-raw pre{margin:8px 0 0;background:#151f2c;border-radius:5px;padding:10px;max-height:360px;overflow:auto}
+
+.rule-feedback{padding:10px 12px;background:#192738;border-left:3px solid #769bb9;border-radius:4px;overflow-wrap:anywhere;margin:12px 0}.rule-feedback[data-kind=error]{color:#f3aaa8;border-left-color:#f3aaa8}.rule-feedback[data-kind=success]{color:#9ce0b1;border-left-color:#9ce0b1}.rule-form-actions{gap:10px;margin-top:12px}
