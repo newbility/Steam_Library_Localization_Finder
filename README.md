@@ -28,12 +28,18 @@ Steam Localization Hub
 
 ## 安装与自动更新
 
-也可选择 [纯本地独立版 V1.0.7](https://github.com/newbility/Steam_Library_Localization_Finder/tree/local-only)（[安装纯本地版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/local-only/steam-library-localization-finder.user.js)）。两版共用脚本标识，覆盖安装切换；纯本地版使用独立更新地址，不跟随云端功能更新。切换前请导出备份。
+### 最新正式版 V1.1.2（推荐）
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 浏览器扩展。
 2. [一键安装 / 更新正式版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js)。
 3. 登录 Steam 网页，打开 [Steam 家庭管理](https://store.steampowered.com/account/familymanagement)，点击右下角「游戏汉化筛选」。
-4. 在 Tampermonkey 设置中启用脚本更新检查；也可在筛选面板点击「版本 / 更新」检查版本。V1.0.2 用户可原位更新，无需删除旧脚本；建议先导出 JSON 备份。
+4. 在 Tampermonkey 设置中启用脚本更新检查；也可在助手内点击「版本 / 更新」检查版本。已有用户可原位更新，无需删除旧脚本；建议先导出 JSON 备份。
+
+最新版支持游戏库汉化筛选、汉化项目管理、社区汉化查询与共享，以及可选的 GitHub 私人云端备份。社区登记共享与私人云端备份均默认关闭，不启用这些功能也可使用本地核心功能。
+
+### 纯本地独立版 V1.0.7（可选）
+
+仅需旧版纯本地功能的用户可选择 [纯本地独立版 V1.0.7](https://github.com/newbility/Steam_Library_Localization_Finder/tree/local-only)（[安装纯本地版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/local-only/steam-library-localization-finder.user.js)）。该版本不包含后续社区与私人云端备份功能，使用独立更新地址，不跟随正式版更新。两版共用脚本安装标识，覆盖安装即切换版本；切换前请导出备份。
 
 ## 功能
 
