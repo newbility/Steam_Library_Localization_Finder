@@ -14,11 +14,11 @@ Steam Localization Hub
 
 [![安装](https://img.shields.io/badge/%E5%AE%89%E8%A3%85-%E5%9C%A8%E7%BA%BF%E9%A1%B5-2677aa?logo=steam&logoColor=white)](https://newbility.github.io/Steam_Library_Localization_Finder/)
 [![社区](https://img.shields.io/badge/%E7%A4%BE%E5%8C%BA-%E6%B1%89%E5%8C%96%E6%9F%A5%E8%AF%A2-208b7b)](https://newbility.github.io/Steam_Library_Localization_Finder/community/)
-[![教程](https://img.shields.io/badge/%E6%95%99%E7%A8%8B-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E-406b9b)](docs/community-user-guide.md)
+[![教程](https://img.shields.io/badge/%E6%95%99%E7%A8%8B-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E-406b9b)](docs/tutorial.md)
 [![更新](https://img.shields.io/badge/%E6%9B%B4%E6%96%B0-%E6%97%A5%E5%BF%97-64748b?logo=git&logoColor=white)](CHANGELOG.md)
 [![问题](https://img.shields.io/badge/%E9%97%AE%E9%A2%98-%E5%8F%8D%E9%A6%88-8250df?logo=github&logoColor=white)](https://github.com/newbility/Steam_Library_Localization_Finder/issues)
 
-[安装与更新](#安装与自动更新) · [功能](#功能) · [界面截图](#实际界面截图v105) · [社区使用说明](docs/community-user-guide.md) · [隐私与数据](docs/privacy.md)
+[安装与更新](#安装与自动更新) · [功能](#功能) · [图文教程](docs/tutorial.md) · [界面截图](#实际界面截图v112) · [私人云端备份](docs/private-cloud-backup-guide.md) · [社区使用说明](docs/community-user-guide.md) · [隐私与数据](docs/privacy.md)
 
 </div>
 
@@ -50,31 +50,33 @@ Steam Localization Hub
 - 本地 IndexedDB 缓存。游戏库打开时同步，正常商店信息缓存 7 天，失败按分类退避；汉化索引打开时及面板开启期间每 30 分钟检查。
 - 汉化索引使用 [steam-patch-badge](https://github.com/lanlanLZ/steam-patch-badge) 的在线数据，源自 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)，支持多源切换。索引未收录不等于不存在补丁，语言未知不等于无中文。
 
-## 实际界面截图（V1.0.5）
+## 实际界面截图（V1.1.2）
+
+完整操作步骤见 **[图文使用教程](docs/tutorial.md)**，私人备份配置见 **[GitHub 私人云端备份图文教程](docs/private-cloud-backup-guide.md)**。
 
 ### 游戏汉化筛选入口
 
 打开 Steam 家庭管理页面后，点击右下角的「游戏汉化筛选」。
 
-![游戏汉化筛选入口](docs/screenshots/launch-button.webp)
+![游戏汉化筛选入口](docs/screenshots/v1.1.2/02-launch.webp)
 
 ### 游戏库与组合筛选
 
 合并个人库与家庭共享库，按官方语言、汉化索引等条件筛选。
 
-![游戏库与组合筛选](docs/screenshots/library-overview.webp)
+![游戏库与组合筛选](docs/screenshots/v1.1.2/03-overview.webp)
 
 ### 汉化补丁详情
 
 查看已收录的汉化补丁及来源。
 
-![汉化补丁详情](docs/screenshots/patch-details.webp)
+![汉化补丁详情](docs/screenshots/v1.1.2/06-patch-details.webp)
 
 ### 汉化项目管理
 
 设置项目状态、备注和发布链接。
 
-![汉化项目管理](docs/screenshots/project-edit.webp)
+![汉化项目管理](docs/screenshots/v1.1.2/07-project-edit.webp)
 
 ## 本地数据保护（V1.0.7）
 
@@ -115,7 +117,7 @@ Steam Localization Hub
 
 ## GitHub 私人云端备份（V1.0.8）
 
-[查看完整私人云端备份使用教程](docs/private-cloud-backup-guide.md)：从创建私有仓库、配置最小权限令牌，到首次同步、自动同步及历史恢复。
+[查看完整私人云端备份图文教程](docs/private-cloud-backup-guide.md)：从创建私有仓库、配置最小权限令牌，到首次同步、自动同步及历史恢复。
 
 默认关闭，仅主线版提供；local-only 不包含此功能。先导出 JSON，再覆盖安装更新。进入设置或导出/备份，创建本人独立私有仓库（初始化 README），使用仅该仓库 Contents 读写、Metadata 只读的 Fine-grained token。不要分享 Token；输入使用浏览器原生提示框，避免凭据进入 Steam DOM，但不遮蔽输入。首次手动合并，之后可开启自动同步。备份文件使用仓库 ID 和 Steam 账号的哈希作为分区标识（并非匿名化），不包含完整游戏库或真实 SteamID 字段。不再提供客户端加密选项；备份正文为普通 JSON，务必保持仓库私有。切换公开与正在写入的竞态无法完全防止；勿在备注内记录密码等敏感信息。旧预览加密备份不会被自动读取或覆盖，请使用旧预览版导出 JSON 后另建私有仓库。历史提交可能保留旧数据。Preview 4 已通过用户提交的 25 项真实环境验收，见 [验收记录](docs/acceptance-v1.0.8.md)。
 
