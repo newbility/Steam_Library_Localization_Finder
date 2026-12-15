@@ -37,8 +37,13 @@ function auditSummary(r){const before=isObj(r.before_data)?r.before_data:null,af
 }
 function supportsVideoShape(domain,scope,target){return String(domain).trim().toLowerCase()==='www.bilibili.com'&&scope==='path'&&String(target).trim()==='/video/';}
 
+
+function checkedRuleImpact(raw){if(!isObj(raw)||!Number.isSafeInteger(raw.candidate_count)||raw.candidate_count<0)throw Error('影响范围响应无效，请重新核对。');return raw.candidate_count;}
+function checkedRuleReason(raw){const r=String(raw??'').replace(/\r\n?/g,'\n').trim();if(!r)throw Error('请填写操作理由后再保存。');if([...r].length>1000||/[\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(r))throw Error('操作理由最多1000字，且不能含异常控制字符。');return r;}
+async function prepareRuleSave(v,reason,preview,check){const r=checkedRuleReason(reason),key=JSON.stringify(v);const count=preview?.key===key?checkedRuleImpact({candidate_count:preview.count}):checkedRuleImpact(await check(v));return {payload:{...v,p_reason:r},preview:{key,count}};}
+
 async function request(path,body,access,fetcher=fetch){if(!adminRoute(path))throw Error('拒绝未授权接口');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const headers={apikey:KEY,'Content-Type':'application/json',Accept:'application/json'};if(access)headers.Authorization='Bearer '+access;const res=await fetcher(URL_BASE+path,{method:'POST',headers,body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});if(!res.ok){let message='服务请求失败 HTTP '+res.status;try{const e=await res.json();if(typeof e.message==='string')message=e.message.slice(0,300);}catch{}const e=Error(message);e.status=res.status;throw e;}if(res.status===204)return null;const t=await res.text();if(t.length>2000000)throw Error('响应超过限制');return t?JSON.parse(t):null;}finally{clearTimeout(timer);}}
-if(typeof module==='object'&&module.exports){module.exports={adminRoute,readIdentity,can,rulePayload,request,callbackURL,filterRules,ruleCounts,loadRuleBatch,ruleRows,beijingTime,auditSummary,supportsVideoShape};}else{
+if(typeof module==='object'&&module.exports){module.exports={adminRoute,readIdentity,can,rulePayload,request,callbackURL,filterRules,ruleCounts,loadRuleBatch,ruleRows,beijingTime,auditSummary,supportsVideoShape,checkedRuleImpact,checkedRuleReason,prepareRuleSave};}else{
 const $=id=>document.getElementById(id),node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n;};
 let session=null,identity=null,epoch=0,tab='cases',busy=false;
 let ruleView={query:'',state:'all',scope:'all'};
@@ -104,7 +109,31 @@ async function detail(id,state,offset){const d=await rpc('case_detail',{p_case:i
 function showRulesForm(domain,r={}){const p=$('panel');p.replaceChildren(node('h2','配置链接规则'),button('返回规则列表',()=>show('rules')));const d=input(p,'精确域名',domain),s=select(p,'范围',[['path','指定路径'],['exact','单个链接'],['domain','整个域名']],r.scope||'path'),t=input(p,'目标路径或完整地址',r.target|| (domain==='www.bilibili.com'?'/video/':'')),shape=select(p,'路径类型',[['prefix','普通路径前缀'],['bilibili_video','B站有效视频标识']],r.shape||(domain==='www.bilibili.com'?'bilibili_video':'prefix')),st=select(p,'策略',[['allow','允许'],['risk','风险提醒'],['blocked','禁止'],['remove','删除此规则']],r.state||'allow'),why=reason(p),out=node('p');p.append(out);const hint=node('p');hint.className='muted';shape.closest('label').after(hint);
  function syncShape(){const supported=supportsVideoShape(d.value,s.value,t.value);shape.options[1].disabled=!supported;shape.disabled=s.value!=='path';if(!supported)shape.value='prefix';hint.textContent=s.value!=='path'?'路径类型仅适用于指定路径规则。':supported?'普通路径前缀：匹配 /video/ 下的路径；B站有效视频标识：仅匹配符合 BV/av 格式的视频页面（不核验视频内容）。推荐后者。禁止规则仍保守覆盖路径。':'普通路径前缀：匹配以指定路径开头的链接，最终访问仍受其他安全规则约束。';}
  d.addEventListener('input',syncShape);s.addEventListener('change',syncShape);t.addEventListener('input',syncShape);syncShape();
- let preview=null;const payload=()=>rulePayload(d.value,s.value,t.value,shape.value,st.value);p.append(button('核对影响范围',async()=>{const v=payload(),data=await rpc('rule_preview',v);preview=JSON.stringify(v);out.textContent='潜在匹配登记：'+data.candidate_count+' 条（保守估算，并非实际放行数量）。禁止优先及下载强制提醒仍生效。';}),button('确认保存',async()=>{const v=payload();if(JSON.stringify(v)!==preview)throw Error('请先核对当前规则影响范围');if(!why.value.trim())throw Error('请填写操作理由');if(!confirm('确认保存规则？规则可能影响其他用户的公开地址。'))return;await rpc('rule_set',{...v,p_reason:why.value});await overview();await show('rules');message('规则已保存并记录审计。');}));}
+ let preview=null;const payload=()=>rulePayload(d.value,s.value,t.value,shape.value,st.value);
+ out.className='rule-feedback';out.setAttribute('role','status');out.setAttribute('aria-live','polite');out.textContent='填写操作理由后可直接确认保存；如果尚未核对影响范围，系统会自动核对。';
+ const fields=[d,s,t,shape,st,why];
+ function feedback(text,kind='info'){out.textContent=text;out.dataset.kind=kind;}
+ function showImpact(count){feedback('潜在匹配登记：'+count+' 条（保守估算，并非实际放行数量）。禁止优先及下载强制提醒仍生效。');}
+ function changed(){preview=null;feedback('规则参数已修改，保存前将重新核对影响范围。');}
+ for(const el of [d,s,t,shape,st]){el.addEventListener('input',changed);el.addEventListener('change',changed);}
+ async function formAction(fn){const disabled=fields.map(el=>el.disabled);for(const el of fields)el.disabled=true;try{await fn();}catch(err){if(err.status===401||err.status===403)throw err;feedback(err.message||'操作失败，请重新核对。','error');}finally{fields.forEach((el,i)=>el.disabled=disabled[i]);}}
+ const actions=node('div');actions.className='line rule-form-actions';
+ const checkBtn=button('核对影响范围',()=>formAction(async()=>{preview=null;const v=payload();feedback('正在核对影响范围…');const count=checkedRuleImpact(await rpc('rule_preview',v));preview={key:JSON.stringify(v),count};showImpact(count);}));
+ const saveBtn=button('确认保存',()=>formAction(async()=>{
+  let r;try{r=checkedRuleReason(why.value);}catch(e){feedback(e.message,'error');return;}
+  const v=payload();feedback(preview?.key===JSON.stringify(v)?'正在确认保存参数…':'正在核对影响范围…');
+  const prepared=await prepareRuleSave(v,r,preview,x=>rpc('rule_preview',x));preview=prepared.preview;showImpact(preview.count);
+  const action=st.value==='remove'?'删除此规则':'保存规则';
+  if(!confirm('确认'+action+'？\n域名：'+v.p_domain+'\n范围：'+RULE_SCOPES[v.p_scope]+'\n目标：'+v.p_target+'\n策略：'+(RULE_STATES[v.p_state]||'删除此规则')+'\n潜在匹配登记：'+preview.count+' 条（保守估算）\n规则可能影响其他用户的公开地址。')){feedback('已取消，规则未修改。');return;}
+  feedback('正在保存规则…');
+  let saved;try{saved=await rpc('rule_set',prepared.payload);}catch(e){preview=null;if(e.status===401||e.status===403)throw e;feedback('未收到保存成功确认：'+e.message+'。请先核对规则列表及操作日志，再决定是否重试。','error');return;}
+  if(!isObj(saved)||saved.ok!==true){preview=null;feedback('服务器未明确确认保存结果，请先核对规则列表及操作日志。','error');return;}
+  feedback('规则已保存并记录审计。','success');message('规则已保存并记录审计。');
+  try{await overview();await show('rules');message('规则已保存并记录审计。');}catch(e){if(e.status===401||e.status===403)throw e;message('规则已保存，但刷新列表失败：'+e.message+'。请重新打开链接规则，不必重复保存。');}
+ }));
+ actions.append(checkBtn,saveBtn);p.append(actions);
+}
+
 async function safe(fn){if(busy)return;busy=true;try{await fn();}catch(e){if(e.status===401||e.status===403)clear();message(e.message);}finally{busy=false;}}
 $('login').onclick=e=>{if(e.isTrusted)void safe(login);};$('logout').onclick=e=>{if(e.isTrusted)void safe(async()=>{const token=session?.token;clear();if(token)try{await request('/auth/v1/logout?scope=local',{},token);}catch{}message('管理会话已清除。');});};$('refresh').onclick=e=>{if(e.isTrusted)void safe(async()=>{identity=readIdentity(await rpc('me'));renderRole();await overview();await show(can(identity.role,tab)?tab:'cases');});};for(const b of $('tabs').querySelectorAll('button'))b.onclick=e=>{if(e.isTrusted)void safe(()=>show(b.dataset.tab));};void safe(async()=>{try{await callback();}catch(e){clear();throw e;}});setInterval(()=>{if(session&&session.exp<=Date.now()){clear();message('管理会话已到期，请重新登录。');}},15000);window.addEventListener('pagehide',()=>{session=null;});window.addEventListener('pageshow',e=>{if(e.persisted){clear();message('页面已从历史缓存恢复，请重新登录。');}});
 }
