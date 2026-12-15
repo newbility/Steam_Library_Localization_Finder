@@ -323,5 +323,22 @@ revoke all on function public.slf_admin_appeals(integer) from public,anon,authen
 grant execute on function public.slf_admin_appeals(integer) to authenticated;
 revoke all on function public.slf_admin_appeal_decide(uuid,boolean,text) from public,anon,authenticated;
 grant execute on function public.slf_admin_appeal_decide(uuid,boolean,text) to authenticated;
+
+-- Pending appeals must remain visible even when moderators are offline.
+create or replace function public.slf_admin_overview() returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare g text:=slf_internal.admin_require(array['superadmin','admin','reviewer']);
+begin
+ return jsonb_build_object('high',(select count(*) from slf_internal.report_cases where state='pending' and priority=3),
+ 'normal',(select count(*) from slf_internal.report_cases where state='pending' and priority<3),
+ 'closed',(select count(*) from slf_internal.report_cases where state<>'pending'),
+ 'unknown_domains',(select count(distinct slf_internal.link_host(q.release_url)) from public.slf_community_projects q join public.slf_profiles p on p.user_id=q.owner_id where q.visibility and p.sharing_enabled and q.consent_version>0 and q.consent_version=p.consent_version and q.status in ('planned','translating','testing','completed','published') and slf_internal.link_state(q.release_url)='pending'),
+ 'pending_appeals',(select count(*) from slf_internal.sanction_appeals a join slf_internal.sanctions s using(sanction_id) where a.state='pending' and a.github_id<>g and (not exists(select 1 from slf_internal.admin_roles where github_id=g and role='reviewer') or s.issued_by=g)
+ and (s.case_id is null or not exists(select 1 from slf_internal.report_entries e where e.case_id=s.case_id and e.reporter_id=auth.uid()))));
+end;
+$$;
+revoke all on function public.slf_admin_overview() from public,anon,authenticated;
+grant execute on function public.slf_admin_overview() to authenticated;
+
 notify pgrst,'reload schema';
 commit;
