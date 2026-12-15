@@ -228,6 +228,20 @@ function sharingRevokeLanguages(projects,id){return SHARE_LANGS.map(language=>{c
 function sharingExplicitLanguages(language){const a=Array.isArray(language)?language:[language];if(!a.length||a.some(l=>!SHARE_LANGS.includes(l)))throw Error('请明确选择需要撤销的目标语言');return [...new Set(a)];}
 
 
+const GOVERNANCE_SCOPES={warning:'违规警告',report:'限制举报',link:'限制公开链接',registration:'限制新登记及重新公开',community:'暂停全部社区共享及举报'};
+const GOVERNANCE_STATES={warning:'警告',active:'生效中',expired:'已到期',lifted:'已解除'};
+const APPEAL_STATES={pending:'待处理',accepted:'申诉通过',rejected:'申诉驳回'};
+const NOTICE_KINDS={issued:'处罚或警告通知',lifted:'处罚解除通知',appeal_accepted:'申诉通过通知',appeal_rejected:'申诉驳回通知'};
+const govText=x=>typeof x==='string'&&[...x].length<=1000;
+const govTime=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&/(?:Z|[+-]\d{2}:\d{2})$/i.test(x);
+const govNullableTime=x=>x===null||govTime(x);
+function governanceData(raw){if(!object(raw)||!Number.isSafeInteger(raw.unread)||raw.unread<0||!Array.isArray(raw.active)||raw.active.length>4||!Array.isArray(raw.sanctions)||raw.sanctions.length>20||!Array.isArray(raw.notices)||raw.notices.length>20)throw Error('社区通知响应无效');
+ for(const a of raw.active)if(!object(a)||!Object.hasOwn(GOVERNANCE_SCOPES,a.scope)||a.scope==='warning'||!govNullableTime(a.ends_at))throw Error('社区限制响应无效');
+ for(const a of raw.sanctions)if(!object(a)||!validLinkRef(a.sanction_id)||!Object.hasOwn(GOVERNANCE_SCOPES,a.scope)||!Object.hasOwn(GOVERNANCE_STATES,a.state)||!govText(a.reason)||!govTime(a.issued_at)||!govNullableTime(a.ends_at)||!govNullableTime(a.lifted_at)||(a.lift_reason!==null&&!govText(a.lift_reason))||(a.appeal_state!==null&&!Object.hasOwn(APPEAL_STATES,a.appeal_state))||(a.appeal_id!==null&&!validLinkRef(a.appeal_id))||(a.appeal_statement!==null&&!govText(a.appeal_statement))||(a.decision_reason!==null&&!govText(a.decision_reason))||!govNullableTime(a.decided_at))throw Error('社区处罚记录响应无效');
+ for(const n of raw.notices)if(!object(n)||!validLinkRef(n.notice_id)||!validLinkRef(n.sanction_id)||!Object.hasOwn(NOTICE_KINDS,n.kind)||!govText(n.message)||!govTime(n.created_at)||!govNullableTime(n.read_at))throw Error('社区通知记录响应无效');return raw;}
+function appealPayload(id,statement){const d=String(statement??'').replace(/\r\n?/g,'\n').trim();if(!validLinkRef(id)||!d||[...d].length>1000||/[\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(d))throw Error('请填写有效申诉说明（1–1000字）');return {p_sanction:id,p_statement:d};}
+function governanceAccepted(raw){if(!object(raw)||raw.ok!==true)throw Error('服务器未确认，请重新核对记录');return true;}
+
 const CAT_STATUSES=['planned','translating','testing','completed','published'],CAT_LANGS=['zh-CN','zh-TW'],CAT_TTL=30*60*1000,CAT_MAX_PAGES=100,CAT_MAX_ROWS=40000;
 const CAT_LABELS={planned:'待汉化',translating:'汉化中',testing:'待测试',completed:'已完成',published:'已发布'};
 function catVersion(v){return typeof v==='string'&&/^[0-9]{1,20}$/.test(v);}
@@ -262,21 +276,6 @@ function catLinkDetailsV3(raw){if(!object(raw)||!Array.isArray(raw.rows)||raw.ro
 function linkDisplayLines(r){if(!r.link_display)return [(r.link_domain?r.link_domain+' · ':'')+LINK_LABELS[r.link_state]];const d=r.link_display,lines=[d.platform+' · '+r.link_domain+' · '+DOMAIN_POLICY_LABELS[d.domain_policy]+' · 未验证文件安全'];if(d.subject)lines.push((['repository','release','download'].includes(d.type)&&['github.com','gitlab.com'].includes(r.link_domain)?'仓库：':d.type==='video'?'视频编号：':d.type==='thread'?'帖子编号：':'资源：')+d.subject);if(d.version)lines.push('版本：'+d.version);lines.push('类型：'+(d.extension?d.extension+' 文件 · ':'')+DISPLAY_TYPES[d.type]+(r.link_kind==='download'||r.link_kind==='unknown'?' · 强制提醒':r.link_state==='risk'?' · 风险提醒':''));return lines;}
 function reportPayload(ref,reason,description){const d=String(description??'').replace(/\r\n?/g,'\n').trim();if(!validLinkRef(ref)||!Object.hasOwn(REPORT_REASONS,reason)||[...d].length>1000||/[\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(d)||(reason==='other'&&!d))throw Error('请选择举报原因，说明最多1000字；其他原因须填写说明，不可含异常控制字符。');return {p_ref:ref,p_reason:reason,p_description:d};}
 function reportAccepted(raw){if(!object(raw)||Object.keys(raw).join(',')!=='accepted'||raw.accepted!==true)throw Error('服务器未确认举报成功');return true;}
-
-
-const GOVERNANCE_SCOPES={warning:'违规警告',report:'限制举报',link:'限制公开链接',registration:'限制新登记及重新公开',community:'暂停全部社区共享及举报'};
-const GOVERNANCE_STATES={warning:'警告',active:'生效中',expired:'已到期',lifted:'已解除'};
-const APPEAL_STATES={pending:'待处理',accepted:'申诉通过',rejected:'申诉驳回'};
-const NOTICE_KINDS={issued:'处罚或警告通知',lifted:'处罚解除通知',appeal_accepted:'申诉通过通知',appeal_rejected:'申诉驳回通知'};
-const govText=x=>typeof x==='string'&&[...x].length<=1000;
-const govTime=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&/(?:Z|[+-]\d{2}:\d{2})$/i.test(x);
-const govNullableTime=x=>x===null||govTime(x);
-function governanceData(raw){if(!object(raw)||!Number.isSafeInteger(raw.unread)||raw.unread<0||!Array.isArray(raw.active)||raw.active.length>4||!Array.isArray(raw.sanctions)||raw.sanctions.length>20||!Array.isArray(raw.notices)||raw.notices.length>20)throw Error('社区通知响应无效');
- for(const a of raw.active)if(!object(a)||!Object.hasOwn(GOVERNANCE_SCOPES,a.scope)||a.scope==='warning'||!govNullableTime(a.ends_at))throw Error('社区限制响应无效');
- for(const a of raw.sanctions)if(!object(a)||!validLinkRef(a.sanction_id)||!Object.hasOwn(GOVERNANCE_SCOPES,a.scope)||!Object.hasOwn(GOVERNANCE_STATES,a.state)||!govText(a.reason)||!govTime(a.issued_at)||!govNullableTime(a.ends_at)||!govNullableTime(a.lifted_at)||(a.lift_reason!==null&&!govText(a.lift_reason))||(a.appeal_state!==null&&!Object.hasOwn(APPEAL_STATES,a.appeal_state))||(a.appeal_id!==null&&!validLinkRef(a.appeal_id))||(a.appeal_statement!==null&&!govText(a.appeal_statement))||(a.decision_reason!==null&&!govText(a.decision_reason))||!govNullableTime(a.decided_at))throw Error('社区处罚记录响应无效');
- for(const n of raw.notices)if(!object(n)||!validLinkRef(n.notice_id)||!validLinkRef(n.sanction_id)||!Object.hasOwn(NOTICE_KINDS,n.kind)||!govText(n.message)||!govTime(n.created_at)||!govNullableTime(n.read_at))throw Error('社区通知记录响应无效');return raw;}
-function appealPayload(id,statement){const d=String(statement??'').replace(/\r\n?/g,'\n').trim();if(!validLinkRef(id)||!d||[...d].length>1000||/[\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(d))throw Error('请填写有效申诉说明（1–1000字）');return {p_sanction:id,p_statement:d};}
-function governanceAccepted(raw){if(!object(raw)||raw.ok!==true)throw Error('服务器未确认，请重新核对记录');return true;}
 
 function resolvedLinkV2(raw){if(!object(raw)||Object.keys(raw).sort().join(',')!=='domain,kind,state,url'||!Object.hasOwn(LINK_KIND_LABELS,raw.kind))throw Error('链接响应无效');const {kind,...rest}=raw;return {...resolvedLink(rest),kind};}
 function resolvedReleasePage(raw){const r=resolvedLinkV2(raw);if(r.domain!=='github.com'||r.kind!=='page'||!/^https:\/\/github\.com\/[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]+\/releases\/tag\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(r.url)||new URL(r.url).href!==r.url)throw Error('发布页面响应无效');return r;}
