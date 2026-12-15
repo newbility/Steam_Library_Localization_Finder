@@ -7,6 +7,7 @@
 // @supportURL   https://github.com/newbility/Steam_Library_Localization_Finder/issues
 // @license      MIT
 // @description  合并 Steam 个人及家庭游戏库，筛选无中文游戏、查询汉化补丁、管理汉化项目并自愿参与社区共享。可选 GitHub 私人备份。
+// @description:en Merge personal and family Steam libraries, find games without Chinese support, browse translation patches, manage localization projects, and optionally share progress or back up privately to GitHub.
 // @match        https://store.steampowered.com/account/familymanagement*
 // @match        https://newbility.github.io/Steam_Library_Localization_Finder/auth/callback.html*
 // @grant        GM_xmlhttpRequest
