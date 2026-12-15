@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(57);
+select plan(59);
 insert into auth.users(id,aud,role,email) values
  ('00000000-0000-0000-0000-000000000161','authenticated','authenticated','p-owner@example.invalid'),
  ('00000000-0000-0000-0000-000000000162','authenticated','authenticated','p-other@example.invalid');
@@ -14,6 +14,8 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000161","role":"authenticated","is_anonymous":false}',true);
 select is(public.slf_sharing_apply_v2(0,'{"mode":"auto","statuses":["planned","translating","testing","completed","published"],"identity":"anonymous","nickname":"","link_policy":"own"}','[{"appid":9301,"language":"zh-CN","status":"planned","choice":"share"},{"appid":9301,"language":"zh-TW","status":"testing","choice":"share"},{"appid":9302,"language":"zh-CN","status":"completed","choice":"share","release_url":"https://github.com/u/r/releases/tag/v1"},{"appid":9303,"language":"zh-CN","status":"published","choice":"share"}]')->>'revision','1','explicit initial publications');
 select is(public.slf_my_notice_summary()->>'active_games','1','two languages count one active game; completed and published excluded');
+select throws_ok($$select public.slf_progress_confirm(1,'[]')$$,'PT400','Invalid progress confirmation','empty confirmation denied');
+select throws_ok($$select public.slf_progress_confirm(1,'[{"appid":9301,"language":"zh-CN","private_note":"must not send"}]')$$,'PT400','Invalid progress confirmation','confirmation accepts only appid and language');
 select is((select extract(day from progress_due_at-progress_confirmed_at)::int from public.slf_community_projects where appid=9301 and language='zh-CN'),30,'planned window');
 select is((select extract(day from progress_due_at-progress_confirmed_at)::int from public.slf_community_projects where appid=9301 and language='zh-TW'),90,'testing window');
 select is((select extract(day from progress_due_at-progress_confirmed_at)::int from public.slf_community_projects where appid=9302),180,'completed window');
