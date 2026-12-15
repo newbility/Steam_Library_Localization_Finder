@@ -65,5 +65,9 @@ jobs:
           if gh release view "v$version" >/dev/null 2>&1; then
             echo "Release v$version already exists; not overwriting"
           else
-            gh release create "v$version" steam-library-localization-finder.user.js steam-library-localization-finder.meta.js --target "$GITHUB_SHA" --title "V$version" --notes "See CHANGELOG.md for details."
+            if [[ -f "docs/release-v$version.md" ]]; then
+              gh release create "v$version" steam-library-localization-finder.user.js steam-library-localization-finder.meta.js --target "$GITHUB_SHA" --title "V$version" --notes-file "docs/release-v$version.md"
+            else
+              gh release create "v$version" steam-library-localization-finder.user.js steam-library-localization-finder.meta.js --target "$GITHUB_SHA" --title "V$version" --notes "See CHANGELOG.md for details."
+            fi
           fi
