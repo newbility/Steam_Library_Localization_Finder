@@ -40,5 +40,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),m=require('../d
  assert.throws(()=>m.rulePayload('github.com','path','/video/','bilibili_video','allow'));
  console.log('PASS: Beijing timestamps, Chinese audit summary and contextual path types');
 
+
+ const rule=m.rulePayload('www.bilibili.com','path','/video/','prefix','allow');let checks=0;
+ const check=async v=>{checks++;assert.deepEqual(v,rule);return {candidate_count:2};};
+ await assert.rejects(m.prepareRuleSave(rule,'   ',null,check),/填写操作理由/);assert.equal(checks,0);
+ const prepared=await m.prepareRuleSave(rule,'修改匹配方式',null,check);assert.equal(checks,1);assert.equal(prepared.preview.count,2);assert.equal(prepared.payload.p_reason,'修改匹配方式');
+ await m.prepareRuleSave(rule,'另一条理由',prepared.preview,check);assert.equal(checks,1);
+ const changed={...rule,p_state:'remove'};await m.prepareRuleSave(changed,'撤销测试',prepared.preview,async v=>{assert.equal(v.p_state,'remove');checks++;return {candidate_count:2};});assert.equal(checks,2);
+ await assert.rejects(m.prepareRuleSave(rule,'测试',null,async()=>({candidate_count:-1})),/影响范围响应无效/);
+ assert.equal(m.checkedRuleReason('行一\r\n行二'),'行一\n行二');
+ assert.throws(()=>m.checkedRuleReason('a'.repeat(1001)));assert.throws(()=>m.checkedRuleReason('a\tb'));
+ console.log('PASS: rule save requires reason, automatically previews new or changed rule, validates preview count and reuses matching preview');
+
  console.log('PASS: admin role presentation, fixed endpoint transport, safe rule payloads, PKCE and session storage boundaries');
 })().catch(e=>{console.error(e);process.exitCode=1;});
