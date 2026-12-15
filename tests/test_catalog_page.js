@@ -5,3 +5,27 @@ const rows=[{appid:763030,language:'zh-CN',planned:0,translating:0,testing:0,com
 assert.equal(m.pageRows(snap,'all','all',null)[0].count,2);assert.equal(m.pageRows(snap,'zh-CN','published',null).length,0);assert.equal(m.pageRows(snap,'zh-TW','published',763030)[0].count,1);
 const html=fs.readFileSync('docs/community/index.html','utf8'),js=fs.readFileSync('docs/community/catalog.js','utf8'),user=fs.readFileSync('steam-library-localization-finder.user.js','utf8');const core=user.slice(user.indexOf('const CAT_STATUSES='),user.indexOf("if(typeof module==='object'&&module.exports){"));assert(js.includes(core),'shared validation matches userscript');assert(html.includes("default-src 'none'"));assert(!html.includes('unsafe-inline'));
 (async()=>{const res=await m.request('slf_catalog_page',{p_after_appid:0,p_version:null},async(url,opt)=>{assert(url.startsWith('https://kiwzqsxlcfjucrygmooc.supabase.co/rest/v1/rpc/'));assert.equal(opt.credentials,'omit');assert.equal(opt.redirect,'error');assert(!Object.keys(opt.headers).some(x=>x.toLowerCase()==='authorization'));assert.deepEqual(JSON.parse(opt.body),{p_after_appid:0,p_version:null});return {ok:true,text:async()=>JSON.stringify({rows:[]})};});assert.deepEqual(res,{rows:[]});await assert.rejects(m.request('slf_sharing_apply',{},()=>{throw Error('must not call')}));console.log('PASS: standalone public page parser, language filtering, no private credentials, shared validation and CSP');})().catch(e=>{console.error(e);process.exitCode=1;});
+
+
+const metadata=m.cleanGameMetadata({schema:1,games:[{appid:763030,name:'Nelly Cootalot: Spoonbeaks Ahoy! HD',alt:'海盗内莉',checked:Date.now()},{appid:999,name:'Not publicly registered',checked:Date.now()}]});
+assert.deepEqual(m.searchTerm('763030'),{id:763030,name:''});
+assert.deepEqual(m.searchTerm('https://store.steampowered.com/app/763030/Example/'),{id:763030,name:''});
+assert.throws(()=>m.searchTerm('https://evil.example/app/763030'));
+assert.equal(m.namedPageRows(snap,'all','all',m.searchTerm('nelly HD'),metadata)[0].appid,763030);
+assert.equal(m.namedPageRows(snap,'all','all',m.searchTerm('海盗'),metadata).length,1);
+assert.equal(m.namedPageRows(snap,'all','all',m.searchTerm('not publicly'),metadata).length,0);
+assert.equal(m.namedPageRows(snap,'all','all',m.searchTerm('763030'),new Map()).length,1);
+assert.equal(m.namedPageRows(snap,'zh-CN','published',m.searchTerm('nelly'),metadata).length,0);
+assert.throws(()=>m.cleanGameMetadata({schema:1,games:[{appid:0,name:'bad',checked:Date.now()}]}));
+assert.equal(m.gameCover(763030),'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/763030/header.jpg');
+assert.throws(()=>m.gameCover('https://evil.example'));
+assert(html.includes('<dialog id="detail" aria-labelledby="detailTitle">'));
+assert(html.includes('class="query-actions"'));assert(js.includes('dialog.showModal()'));
+assert(html.includes('img-src https://shared.fastly.steamstatic.com'));
+const {storeName,buildMetadata}=require('../scripts/update-community-game-metadata.js');
+(async()=>{const now=Date.now();const actual=await storeName(763030,'english',async(url,opt)=>{assert.equal(url.origin,'https://store.steampowered.com');assert.equal(url.searchParams.get('appids'),'763030');assert.equal(opt.credentials,'omit');return {ok:true,text:async()=>JSON.stringify({'763030':{success:true,data:{steam_appid:763030,name:'Nelly Cootalot'}}})};});assert.equal(actual,'Nelly Cootalot');
+const built=await buildMetadata(snap,new Map(),async(id,language)=>{assert.equal(id,763030);return language==='english'?'Nelly Cootalot':'海盗内莉';},async()=>{},now);assert.equal(built.total,1);assert.equal(built.games[0].alt,'海盗内莉');
+const retained=await buildMetadata(snap,metadata,()=>{throw Error('fresh cache not fetched');},async()=>{},now);assert.equal(retained.games.length,1);
+const old=new Map([[763030,{appid:763030,name:'cached',checked:now-8*86400000}]]);const offline=await buildMetadata(snap,old,async()=>{throw Object.assign(Error('rate limited'),{status:429});},async()=>{},now);assert.equal(offline.games[0].name,'cached');
+console.log('PASS: public name metadata, search, cover whitelist, modal and cache isolation');
+})().catch(e=>{console.error(e);process.exitCode=1;});
