@@ -11,8 +11,11 @@ Steam Localization Hub
 [![构建测试](https://github.com/newbility/Steam_Library_Localization_Finder/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/newbility/Steam_Library_Localization_Finder/actions/workflows/release.yml)
 [![最新版本](https://img.shields.io/github/v/release/newbility/Steam_Library_Localization_Finder?label=%E7%89%88%E6%9C%AC)](https://github.com/newbility/Steam_Library_Localization_Finder/releases/latest)
 [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](LICENSE)
+[![Greasy Fork 版本](https://img.shields.io/greasyfork/v/611026?label=Greasy%20Fork)](https://greasyfork.org/zh-CN/scripts/611026)
+[![Greasy Fork 累计安装量](https://img.shields.io/greasyfork/dt/611026?label=%E7%B4%AF%E8%AE%A1%E5%AE%89%E8%A3%85)](https://greasyfork.org/zh-CN/scripts/611026)
 
 [![安装](https://img.shields.io/badge/%E5%AE%89%E8%A3%85-%E5%9C%A8%E7%BA%BF%E9%A1%B5-2677aa?logo=steam&logoColor=white)](https://newbility.github.io/Steam_Library_Localization_Finder/)
+[![Greasy Fork 安装](https://img.shields.io/badge/Greasy%20Fork-%E5%AE%89%E8%A3%85-670000)](https://greasyfork.org/zh-CN/scripts/611026)
 [![社区](https://img.shields.io/badge/%E7%A4%BE%E5%8C%BA-%E6%B1%89%E5%8C%96%E6%9F%A5%E8%AF%A2-208b7b)](https://newbility.github.io/Steam_Library_Localization_Finder/community/)
 [![教程](https://img.shields.io/badge/%E6%95%99%E7%A8%8B-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E-406b9b)](docs/tutorial.md)
 [![更新](https://img.shields.io/badge/%E6%9B%B4%E6%96%B0-%E6%97%A5%E5%BF%97-64748b?logo=git&logoColor=white)](CHANGELOG.md)
@@ -31,11 +34,13 @@ Steam Localization Hub
 ### 最新正式版 V1.1.2（推荐）
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 浏览器扩展。
-2. [一键安装 / 更新正式版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js)。
+2. 二选一：[GitHub 安装 / 更新正式版](https://raw.githubusercontent.com/newbility/Steam_Library_Localization_Finder/main/steam-library-localization-finder.user.js) 或 [Greasy Fork 安装](https://greasyfork.org/zh-CN/scripts/611026)。
 3. 登录 Steam 网页，打开 [Steam 家庭管理](https://store.steampowered.com/account/familymanagement)，点击右下角「游戏汉化筛选」。
 4. 在 Tampermonkey 设置中启用脚本更新检查；也可在助手内点击「版本 / 更新」检查版本。已有用户可原位更新，无需删除旧脚本；建议先导出 JSON 备份。
 
 最新版支持游戏库汉化筛选、汉化项目管理、社区汉化查询与共享，以及可选的 GitHub 私人云端备份。社区登记共享与私人云端备份均默认关闭，不启用这些功能也可使用本地核心功能。
+
+> 两个正式渠道核心功能相同，更新分别由各自渠道提供。Greasy Fork 使用新脚本安装名称；从 GitHub 切换前请导出 JSON、禁用原脚本，避免两份同时运行。必要时重新登录社区、配置私人备份凭据，并核对数据后再卸载旧脚本。
 
 ### 纯本地独立版 V1.0.7（可选）
 
