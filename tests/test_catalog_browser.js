@@ -38,7 +38,7 @@ const row=(download)=>({language:'zh-CN',status:'published',public_name:download
   await route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify(data)});
  });
  await context.route('https://shared.fastly.steamstatic.com/**',route=>route.fulfill({status:404,body:''}));
- await context.route('https://github.com/example/repo**',async route=>{
+ await context.route(/^https:\/\/github\.com\/example\/repo(?:\/.*)?$/,async route=>{
   requests.push({url:route.request().url(),referer:route.request().headers().referer});
   if(route.request().url()===zip)await route.fulfill({status:200,headers:{'content-type':'application/zip','content-disposition':'attachment; filename="file.zip"'},body:Buffer.from('504b030474657374','hex')});
   else await route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><h1>Verified mock page</h1>'});
@@ -47,8 +47,8 @@ const row=(download)=>({language:'zh-CN',status:'published',public_name:download
  await page.goto(url);await page.getByRole('button',{name:'查看登记'}).click();await page.getByText('Page fixture',{exact:true}).waitFor();
  const intact=async()=>{assert.equal(page.url(),url);assert(await page.locator('#detail').evaluate(x=>x.open));};
  const popup=async(fn,expected)=>{const wait=context.waitForEvent('page',{timeout:15000});await fn();const target=await wait;await target.waitForURL(expected);await target.getByRole('heading',{name:'Verified mock page'}).waitFor();assert(await target.evaluate(()=>window.opener===null));await target.close();await intact();};
- await popup(()=>page.getByRole('button',{name:'访问发布链接',exact:true}).click(),base);
- await popup(()=>page.getByRole('button',{name:'先查看发布页面（推荐）'}).click(),release);
+ await popup(()=>page.getByRole('button',{name:'访问发布链接',exact:true}).click(),base);console.log('PASS browser: ordinary page');
+ await popup(()=>page.getByRole('button',{name:'先查看发布页面（推荐）'}).click(),release);console.log('PASS browser: recommended release page');
  const direct=page.getByRole('button',{name:'仍然访问下载链接'});
  await direct.click();await page.locator('#linkConfirm[open]').waitFor();assert.equal(context.pages().length,1);assert.equal(requests.length,2);
  await page.locator('#linkConfirmCancel').click();assert.equal(requests.length,2);await intact();
@@ -56,7 +56,7 @@ const row=(download)=>({language:'zh-CN',status:'published',public_name:download
  await page.locator('#linkConfirmContinue').click();
  for(let i=0;i<100&&!downloads.length;i++)await page.waitForTimeout(100);
  assert.equal(downloads.length,1,'browser must receive actual download event');assert.equal(downloads[0].suggestedFilename(),'file.zip');assert.equal(await downloads[0].failure(),null);
- assert.equal(fs.readFileSync(await downloads[0].path()).toString('hex'),'504b030474657374');await intact();
+ assert.equal(fs.readFileSync(await downloads[0].path()).toString('hex'),'504b030474657374');await intact();console.log('PASS browser: direct ZIP download');
  for(const p of context.pages())if(p!==page)await p.close();
  slow=true;await page.getByRole('button',{name:'访问发布链接',exact:true}).click();await page.locator('#linkConfirm[open]').waitFor({timeout:15000});assert.equal(await page.locator('#linkConfirmTitle').innerText(),'链接已核对');assert.equal(context.pages().length,1);
  await popup(()=>page.locator('#linkConfirmContinue').click(),base);
