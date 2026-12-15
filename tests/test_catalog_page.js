@@ -48,14 +48,22 @@ console.log('PASS: public name metadata, search, cover whitelist, modal and cach
  console.log('PASS: backdrop click dismissal, inside/drag/cancel protection and consistent risk preference typography');
 }
 
+
 (async()=>{
- function mock(blocked=false){const calls=[],tab={closed:false,opener:{},close(){this.closed=true;calls.push('close');},document:{body:{append(a){calls.push('append');}},createElement(){return {click(){assert.equal(tab.opener,null);assert.equal(this.rel,'noopener noreferrer');assert.equal(this.referrerPolicy,'no-referrer');assert.equal(this.target,'_self');calls.push(this.href);}};}}};return {calls,tab,open:(url,target)=>{assert.equal(url,'about:blank');assert.equal(target,'_blank');calls.push('reserve');return blocked?null:tab;}};}
  const link={url:'https://github.com/example/repo',state:'allow',kind:'page',domain:'github.com'};
- const ok=mock();assert.equal(await m.openCommunityTab({open:ok.open,resolve:async()=>{assert.deepEqual(ok.calls,['reserve']);assert.equal(ok.tab.opener,null);return link;},authorize:()=>true}),true);assert.deepEqual(ok.calls,['reserve','append',link.url]);assert(!ok.tab.closed);
- const rejected=mock();assert.equal(await m.openCommunityTab({open:rejected.open,resolve:async()=>link,authorize:()=>false}),false);assert.deepEqual(rejected.calls,['reserve','close']);
- const stale=mock();assert.equal(await m.openCommunityTab({open:stale.open,resolve:async()=>link,active:()=>false,authorize:()=>{throw Error('must not authorize stale request');}}),false);assert(stale.tab.closed);
- const failed=mock();await assert.rejects(m.openCommunityTab({open:failed.open,resolve:async()=>{throw Error('blocked link');},authorize:()=>true}),/blocked link/);assert(failed.tab.closed);
- const blocked=mock(true);await assert.rejects(m.openCommunityTab({open:blocked.open,resolve:async()=>{throw Error('must not resolve');},authorize:()=>true}),/浏览器阻止/);
- assert(!js.includes('window.location.assign(link.url)'));assert(html.includes('在新标签页打开'));
- console.log('PASS: isolated new-tab navigation, live verification, warning cancellation, stale modal and popup blocking');
+ function mock(){const calls=[];return {calls,resolve:async()=>{calls.push('resolve');return link;},needsWarning:()=>false,hasActivation:()=>true,open:l=>calls.push(['open',l.url]),confirmOpen:(l,w)=>calls.push(['confirm',l.url,w])};}
+ const direct=mock();assert.equal(await m.openCommunityTab(direct),'requested');assert.deepEqual(direct.calls,['resolve',['open',link.url]]);
+ const risk=mock();assert.equal(await m.openCommunityTab({...risk,needsWarning:()=>true}),'confirmation');assert.deepEqual(risk.calls,['resolve',['confirm',link.url,true]]);
+ const expired=mock();assert.equal(await m.openCommunityTab({...expired,hasActivation:()=>false}),'confirmation');assert.deepEqual(expired.calls,['resolve',['confirm',link.url,false]]);
+ const stale=mock();assert.equal(await m.openCommunityTab({...stale,active:()=>false}),'stale');assert.deepEqual(stale.calls,['resolve']);
+ const failed=mock();await assert.rejects(m.openCommunityTab({...failed,resolve:async()=>{throw Error('blocked link');}}),/blocked link/);assert.deepEqual(failed.calls,[]);
+ const calls=[],doc={body:{append(a){calls.push('append');}},createElement(tag){assert.equal(tag,'a');return {click(){assert.equal(this.target,'_blank');assert.equal(this.rel,'noopener noreferrer');assert.equal(this.referrerPolicy,'no-referrer');calls.push(this.href);},remove(){calls.push('remove');}};}};
+ m.openVerifiedLink(doc,link);assert.deepEqual(calls,['append',link.url,'remove']);
+ const zip={...link,url:'https://github.com/example/repo/releases/download/v1/file.zip',kind:'download'};
+ m.openVerifiedLink(doc,zip);assert.equal(calls.at(-2),zip.url);
+ assert.throws(()=>m.openVerifiedLink(doc,{...link,state:'blocked'}));
+ assert.throws(()=>m.openVerifiedLink(doc,{...link,url:'https://evil.example/'}));
+ assert(!js.includes('about:blank'));assert(!js.includes('window.location.assign(link.url)'));
+ assert(html.includes('id="linkConfirm"'));assert(js.includes("if(!e.isTrusted||token!==linkConfirmSeq"));assert(js.includes("Date.now()>expires"));
+ console.log('PASS: resolve before navigation, current-page risk consent, fresh click fallback and direct download anchor');
 })().catch(e=>{console.error(e);process.exitCode=1;});
