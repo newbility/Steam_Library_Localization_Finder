@@ -1,6 +1,6 @@
 begin;
 set local search_path=public,extensions;
-select plan(49);
+select plan(57);
 insert into auth.users(id,aud,role,email) values
  ('00000000-0000-0000-0000-000000000161','authenticated','authenticated','p-owner@example.invalid'),
  ('00000000-0000-0000-0000-000000000162','authenticated','authenticated','p-other@example.invalid');
@@ -36,8 +36,13 @@ update public.slf_community_projects set progress_confirmed_at=statement_timesta
 set local role authenticated;
 select is(public.slf_catalog_link_details_v3(9302)->'rows'->0->>'status','completed','grace retains public registration');
 select is(public.slf_my_notice_summary()->'progress'->0->>'state','due','owner sees due reminder');
+select set_config('test.p_grace_version',public.slf_catalog_page()->>'version',true);
 reset role;
+select set_config('test.p_generation',(select version::text from slf_internal.catalog_generation where id),true);
 update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '188 days' where appid=9302;
+-- Restore raw generation in this rollback-only test to isolate the time component.
+update slf_internal.catalog_generation set version=current_setting('test.p_generation')::bigint where id;
+select isnt(slf_internal.progress_catalog_version(),current_setting('test.p_grace_version'),'time-driven expiry invalidates cache even without generation increment');
 set local role anon;
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 select is(jsonb_array_length(public.slf_catalog_details(9302)->'rows'),0,'legacy details hide expired');
@@ -75,6 +80,20 @@ select is(public.slf_sharing_apply(9,null,'[{"appid":9501,"language":"zh-CN","st
 select throws_ok($$select public.slf_sharing_auto(10,'[{"appid":9502,"language":"zh-CN","status":"planned"}]')$$,'PT409','Active community game limit reached','legacy auto also limited');
 select is(public.slf_sharing_revoke(false,'[{"appid":9402,"language":"zh-CN"}]')->>'revision','11','withdraw frees capacity');
 select is(public.slf_sharing_apply(11,null,'[{"appid":9500,"language":"zh-CN","status":"planned","choice":"share"}]')->>'revision','12','new active game after withdrawal permitted');
+reset role;
+update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '38 days' where appid=9403;
+set local role authenticated;
+select is(public.slf_my_notice_summary()->>'active_games','49','suspended registration frees active capacity');
+select is(public.slf_sharing_apply(12,null,'[{"appid":9503,"language":"zh-CN","status":"planned","choice":"share"}]')->>'revision','13','freed capacity can be used');
+select throws_ok($$select public.slf_progress_confirm(13,'[{"appid":9403,"language":"zh-CN"}]')$$,'PT409','Active community game limit reached','restoring suspended game obeys capacity');
+reset role;
+update public.slf_community_projects set progress_confirmed_at=statement_timestamp()-interval '188 days' where appid=9501;
+insert into slf_internal.sanctions(github_id,scope,reason,issued_by,ends_at) values('100161','registration','test-only restriction fixture','100162',now()+interval '1 day');
+set local role authenticated;
+select throws_ok($$select public.slf_progress_confirm(13,'[{"appid":9501,"language":"zh-CN"}]')$$,'PT403','New community registration restricted','progress confirmation cannot bypass registration sanction');
+select throws_ok($$select public.slf_sharing_apply_v2(13,null,'[{"appid":9501,"language":"zh-CN","status":"completed","choice":"share"}]')$$,'PT403','New community registration restricted','new explicit sharing route cannot bypass sanction');
+select is(public.slf_sharing_revoke(false,'[{"appid":9501,"language":"zh-CN"}]')->>'revision','14','suspended registration can be withdrawn even during sanction');
+select is(jsonb_array_length(public.slf_catalog_details(9501)->'rows'),0,'withdrawn expired registration stays hidden');
 reset role;
 select * from finish();
 rollback;
