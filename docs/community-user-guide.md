@@ -1,5 +1,7 @@
 # V1.1.2 社区用户使用说明
 
+Steam 游戏汉化综合助手（Steam Localization Hub）
+
 ## 查询与登记
 无需登录即可访问[社区汉化查询](https://newbility.github.io/Steam_Library_Localization_Finder/community/)。支持游戏名称、AppID、Steam 商店网址、语言及进度筛选；名称仅覆盖已同步的公开登记。公开目录缓存与实时详情不同，缓存过期或服务异常不等于没有汉化。封面来自 Steam，名称及封面可能延迟更新。
 
