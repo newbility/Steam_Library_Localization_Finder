@@ -14,6 +14,11 @@ on:
     - cron: '43 * * * *'
       timezone: 'Asia/Shanghai'
   workflow_dispatch:
+    inputs:
+      force_appid:
+        description: 'Optional public Steam AppID to force-refresh once; leave blank for a normal run'
+        required: false
+        type: string
 permissions:
   contents: write
 concurrency:
@@ -31,7 +36,10 @@ jobs:
           node-version: '22'
       - run: node --check docs/community/catalog.js
       - run: node tests/test_game_metadata_retry.js
-      - run: node scripts/update-community-game-metadata.js
+      - name: Refresh public game names
+        env:
+          FORCE_APPID: ${{ github.event.inputs.force_appid || '' }}
+        run: node scripts/update-community-game-metadata.js
       - name: Commit public game name cache only
         shell: bash
         run: |

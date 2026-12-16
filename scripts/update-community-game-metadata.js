@@ -68,15 +68,28 @@ async function buildMetadata(snapshot,old,fetchName=storeName,wait=ms=>new Promi
  }
  return {games:[...next.values()].sort((a,b)=>a.appid-b.appid),retries:[...retry.values()].sort((a,b)=>a.appid-b.appid),cooldown,lastAttempt,total:ids.length,fetched,errors,attempted,pending:pending.length};
 }
+function forceRefreshAppId(snapshot,old,raw,state={},now=Date.now()){
+ const value=String(raw??'').trim();
+ if(!value)return null;
+ if(!/^\d{1,10}$/.test(value))throw Error('FORCE_APPID must be a numeric Steam AppID');
+ const id=Number(value);
+ if(!Number.isSafeInteger(id)||id<1||id>4294967295||!snapshot.rows.some(r=>r.appid===id))throw Error('FORCE_APPID is not in the current public catalog');
+ if(state.cooldown>now)throw Error('Steam rate-limit cooldown is active; forced refresh is paused');
+ if(old.has(id))old.set(id,{...old.get(id),checked:0});
+ state.retries?.delete(id);
+ return id;
+}
 async function main(){
  let old=new Map(),raw={};try{raw=JSON.parse(await fs.readFile(FILE,'utf8'));old=m.cleanGameMetadata(raw);}catch{}
  const snap=await m.catFetchSnapshot(p=>m.request('slf_catalog_page',p),null);
- const now=Date.now(),result=await buildMetadata(snap,old,storeName,undefined,now,retryState(raw,now));
+ const now=Date.now(),state=retryState(raw,now),forceId=forceRefreshAppId(snap,old,process.env.FORCE_APPID,state,now);
+ if(forceId)console.log('Forced one-time Steam name refresh for public AppID:',forceId);
+ const result=await buildMetadata(snap,old,storeName,undefined,now,state);
  const data={schema:1,games:result.games,retries:result.retries,cooldown:result.cooldown,lastAttempt:result.lastAttempt};m.cleanGameMetadata(data);
  // Keep retries even if none of the newly registered games can be named yet.
  // Existing names of still-public games are preserved by buildMetadata.
  const temp=FILE+'.tmp';await fs.writeFile(temp,JSON.stringify(data,null,2)+'\n');await fs.rename(temp,FILE);
  console.log('Public games:',result.total,'named:',result.games.length,'updated:',result.fetched,'failed:',result.errors,'attempted:',result.attempted,'pending before run:',result.pending,'cooldown:',result.cooldown);
 }
-module.exports={storeName,buildMetadata,retryState};
+module.exports={storeName,buildMetadata,retryState,forceRefreshAppId};
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});

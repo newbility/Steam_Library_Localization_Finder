@@ -1,11 +1,25 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {buildMetadata,retryState}=require('../scripts/update-community-game-metadata.js');
+const {buildMetadata,retryState,forceRefreshAppId}=require('../scripts/update-community-game-metadata.js');
 const {cleanGameMetadata}=require('../docs/community/catalog.js');
 const now=Date.now(),hour=3600000,day=24*hour,wait=async()=>{};
 const snap=(...ids)=>({rows:ids.map(appid=>({appid}))});
 const cached=(appid,checked=now-8*day)=>({appid,name:'cached '+appid,alt:'旧名称',checked});
 (async()=>{
+ const forceOld=new Map([[99,cached(99,now)]]);
+ const forceState={retries:new Map([[99,{appid:99,failures:1,next:now+hour,reason:'temporary'}]]),cooldown:0};
+ assert.equal(forceRefreshAppId(snap(99),forceOld,'99',forceState,now),99);
+ assert.equal(forceOld.get(99).checked,0);
+ assert.equal(forceState.retries.has(99),false);
+ assert.equal(forceRefreshAppId(snap(99),forceOld,'',forceState,now),null);
+ assert.throws(()=>forceRefreshAppId(snap(99),forceOld,'abc',forceState,now),/numeric Steam AppID/);
+ assert.throws(()=>forceRefreshAppId(snap(100),forceOld,'99',forceState,now),/not in the current public catalog/);
+ assert.throws(()=>forceRefreshAppId(snap(99),forceOld,'99',{cooldown:now+hour},now),/cooldown is active/);
+ const forceCalls=[];
+ const forced=await buildMetadata(snap(99),forceOld,async(id,lang)=>{forceCalls.push([id,lang]);return lang==='english'?'Refreshed name':'刷新名称';},wait,now,forceState);
+ assert.deepEqual(forceCalls,[[99,'english'],[99,'schinese']]);
+ assert.equal(forced.attempted,1);assert.equal(forced.fetched,1);assert.equal(forced.errors,0);
+ assert.equal(forced.games[0].name,'Refreshed name');assert.equal(forced.games[0].alt,'刷新名称');assert.equal(forced.games[0].checked,now);
  const old=new Map([[1,cached(1)],[2,cached(2,now)]]);
  const calls=[];
  const success=async(id,lang)=>{calls.push([id,lang]);return lang==='english'?'Game '+id:'游戏 '+id;};
