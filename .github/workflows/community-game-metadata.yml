@@ -7,8 +7,12 @@ on:
       - 'docs/community/catalog.js'
       - 'tests/test_game_metadata_retry.js'
       - '.github/workflows/community-game-metadata.yml'
+  # Re-register the 30-minute schedule; use explicit Beijing time.
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '13 * * * *'
+      timezone: 'Asia/Shanghai'
+    - cron: '43 * * * *'
+      timezone: 'Asia/Shanghai'
   workflow_dispatch:
 permissions:
   contents: write
