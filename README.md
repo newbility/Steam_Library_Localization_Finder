@@ -20,8 +20,9 @@ Steam Localization Hub
 [![教程](https://img.shields.io/badge/%E6%95%99%E7%A8%8B-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E-406b9b)](docs/tutorial.md)
 [![更新](https://img.shields.io/badge/%E6%9B%B4%E6%96%B0-%E6%97%A5%E5%BF%97-64748b?logo=git&logoColor=white)](CHANGELOG.md)
 [![问题](https://img.shields.io/badge/%E9%97%AE%E9%A2%98-%E5%8F%8D%E9%A6%88-8250df?logo=github&logoColor=white)](https://github.com/newbility/Steam_Library_Localization_Finder/issues)
+[![QQ 群](https://img.shields.io/badge/QQ%20%E7%BE%A4-1104982409-12B7F5)](#交流与反馈)
 
-[安装与更新](#安装与自动更新) · [功能](#功能) · [图文教程](docs/tutorial.md) · [界面截图](#实际界面截图v112) · [私人云端备份](docs/private-cloud-backup-guide.md) · [社区使用说明](docs/community-user-guide.md) · [隐私与数据](docs/privacy.md)
+[安装与更新](#安装与自动更新) · [功能](#功能) · [图文教程](docs/tutorial.md) · [界面截图](#实际界面截图v112) · [私人云端备份](docs/private-cloud-backup-guide.md) · [社区使用说明](docs/community-user-guide.md) · [隐私与数据](docs/privacy.md) · [交流与反馈](#交流与反馈)
 
 </div>
 
@@ -102,6 +103,17 @@ Steam Localization Hub
 ## 隐私与限制
 
 游戏库、汉化计划及缓存默认存于浏览器本地；用户主动启用 GitHub 私人备份后，项目记录及悬停预览偏好直接同步至用户自己的私有仓库，不经过本项目服务器；脚本读取 Steam 网页登录会话所能访问的数据，不要求输入账号密码，不上传个人游戏库到本项目。Steam 内部接口可能调整，下架、锁区或缺少元数据的游戏可能无法核实。脚本不下载或安装汉化补丁。上游索引的发布及 CDN 缓存可能影响同步时效。
+
+## 交流与反馈
+
+欢迎 Steam 玩家、游戏汉化爱好者及汉化制作者加入 QQ 群交流。
+
+- **QQ群名称：** 其乐AI汉化游戏交流群
+- **QQ群号：** `1104982409`
+
+交流内容包括助手使用及问题反馈、新功能建议和预览版本测试、AI 游戏汉化经验与技术交流、汉化项目进度及成果分享、游戏推荐与汉化需求讨论。
+
+程序 Bug 和功能需求也欢迎通过 [GitHub Issues](https://github.com/newbility/Steam_Library_Localization_Finder/issues) 提交，便于统一跟踪和处理。
 
 ## 开发与反馈
 

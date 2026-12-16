@@ -49,6 +49,10 @@
 
 [完整图文教程](https://github.com/newbility/Steam_Library_Localization_Finder/blob/main/docs/tutorial.md) · [私人云端备份教程](https://github.com/newbility/Steam_Library_Localization_Finder/blob/main/docs/private-cloud-backup-guide.md) · [隐私说明](https://github.com/newbility/Steam_Library_Localization_Finder/blob/main/docs/privacy.md) · [源码与反馈](https://github.com/newbility/Steam_Library_Localization_Finder/issues)
 
+## QQ 群交流与反馈
+
+欢迎 Steam 玩家、游戏汉化爱好者及汉化制作者加入 **其乐AI汉化游戏交流群**（QQ群号：`1104982409`），交流助手使用、问题反馈、新功能建议、预览测试及 AI 游戏汉化经验和成果。程序 Bug 和功能需求也可通过 [GitHub Issues](https://github.com/newbility/Steam_Library_Localization_Finder/issues) 提交。
+
 ## 鸣谢
 
 感谢 [steam-patch-badge](https://github.com/lanlanLZ/steam-patch-badge) 提供在线汉化索引，以及上游 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary) 的资料支持。
