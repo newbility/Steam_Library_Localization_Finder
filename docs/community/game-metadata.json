@@ -8,6 +8,30 @@
       "checked": 1797431244524
     },
     {
+      "appid": 3810,
+      "name": "BloodRayne (Legacy)",
+      "alt": "",
+      "checked": 1797446600615
+    },
+    {
+      "appid": 3820,
+      "name": "BloodRayne 2 (Legacy)",
+      "alt": "",
+      "checked": 1797446600615
+    },
+    {
+      "appid": 8880,
+      "name": "Freedom Force",
+      "alt": "",
+      "checked": 1797446600615
+    },
+    {
+      "appid": 20530,
+      "name": "Red Faction",
+      "alt": "",
+      "checked": 1797446600615
+    },
+    {
       "appid": 21010,
       "name": "Watchmen: The End is Nigh",
       "alt": "",
@@ -110,6 +134,18 @@
       "checked": 1797395478800
     },
     {
+      "appid": 283290,
+      "name": "Nosferatu: The Wrath of Malachi",
+      "alt": "",
+      "checked": 1797446600615
+    },
+    {
+      "appid": 292390,
+      "name": "Realms of the Haunting",
+      "alt": "",
+      "checked": 1797446600615
+    },
+    {
       "appid": 314810,
       "name": "Randal's Monday",
       "alt": "",
@@ -144,6 +180,12 @@
       "name": "Sorcery! Part 4",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 559680,
+      "name": "Vampire: The Masquerade - Redemption",
+      "alt": "",
+      "checked": 1797446600615
     },
     {
       "appid": 623940,
@@ -206,6 +248,12 @@
       "checked": 1797429308933
     },
     {
+      "appid": 1170760,
+      "name": "XIII - Classic",
+      "alt": "",
+      "checked": 1797446600615
+    },
+    {
       "appid": 1181840,
       "name": "HIVESWAP: ACT 2",
       "alt": "",
@@ -216,6 +264,12 @@
       "name": "This Way Madness Lies",
       "alt": "",
       "checked": 1797395478800
+    },
+    {
+      "appid": 1359980,
+      "name": "POSTAL: Brain Damaged",
+      "alt": "",
+      "checked": 1797446600615
     },
     {
       "appid": 1405440,
@@ -276,9 +330,21 @@
       "name": "This Is Not Your House",
       "alt": "",
       "checked": 1797395478800
+    },
+    {
+      "appid": 3909960,
+      "name": "Dementium: The Ward",
+      "alt": "",
+      "checked": 1797446600615
+    },
+    {
+      "appid": 5342930,
+      "name": "Dementium II",
+      "alt": "",
+      "checked": 1797446600615
     }
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1797431244524
+  "lastAttempt": 1797446600615
 }
