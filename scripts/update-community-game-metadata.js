@@ -71,7 +71,7 @@ async function buildMetadata(snapshot,old,fetchName=storeName,wait=ms=>new Promi
 function forceRefreshAppId(snapshot,old,raw,state={},now=Date.now()){
  const value=String(raw??'').trim();
  if(!value)return null;
- if(!/^\\d{1,10}$/.test(value))throw Error('FORCE_APPID must be a numeric Steam AppID');
+ if(!/^\d{1,10}$/.test(value))throw Error('FORCE_APPID must be a numeric Steam AppID');
  const id=Number(value);
  if(!Number.isSafeInteger(id)||id<1||id>4294967295||!snapshot.rows.some(r=>r.appid===id))throw Error('FORCE_APPID is not in the current public catalog');
  if(state.cooldown>now)throw Error('Steam rate-limit cooldown is active; forced refresh is paused');
