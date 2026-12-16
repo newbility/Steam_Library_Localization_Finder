@@ -42,6 +42,7 @@ jobs:
       - run: node tests/test_status_merge.js
       - run: node --check docs/community/catalog.js
       - run: node tests/test_catalog_page.js
+      - run: node tests/test_game_metadata_retry.js
       - name: Install pinned browser test dependency
         run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
       - name: Test public catalog links in Chromium

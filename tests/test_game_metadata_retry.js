@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {buildMetadata,retryState}=require('../scripts/update-community-game-metadata.js');
+const {cleanGameMetadata}=require('../docs/community/catalog.js');
+const now=Date.now(),hour=3600000,day=24*hour,wait=async()=>{};
+const snap=(...ids)=>({rows:ids.map(appid=>({appid}))});
+const cached=(appid,checked=now-8*day)=>({appid,name:'cached '+appid,alt:'旧名称',checked});
+(async()=>{
+ const old=new Map([[1,cached(1)],[2,cached(2,now)]]);
+ const calls=[];
+ const success=async(id,lang)=>{calls.push([id,lang]);return lang==='english'?'Game '+id:'游戏 '+id;};
+ const r=await buildMetadata(snap(1,2,3,3),old,success,wait,now);
+ assert.deepEqual(calls.map(x=>x[0]),[3,3,1,1]);
+ assert.equal(r.games.length,3);assert.equal(r.games.find(x=>x.appid===2).name,'cached 2');
+ assert.equal(r.retries.length,0);assert.equal(r.lastAttempt,now);
+ cleanGameMetadata({schema:1,games:r.games});
+ const partial=await buildMetadata(snap(4),new Map(),async(id,lang)=>{if(lang==='schinese')throw Error('network');return 'English name';},wait,now);
+ assert.equal(partial.games[0].name,'English name');assert.equal(partial.retries[0].reason,'temporary');assert.equal(partial.retries[0].next,now+hour/2);
+ let requests=0;
+ const paused=await buildMetadata(snap(4),new Map(partial.games.map(x=>[x.appid,x])),async()=>{requests++;return 'unexpected';},wait,now+1000,retryState(partial,now+1000));
+ assert.equal(requests,0);assert.equal(paused.games[0].name,'English name');
+ const recovered=await buildMetadata(snap(4),new Map(partial.games.map(x=>[x.appid,x])),success,wait,now+hour,retryState(partial,now+hour));
+ assert.equal(recovered.retries.length,0);assert.equal(recovered.games[0].alt,'游戏 4');
+ for(const status of [429,403]){
+  requests=0;
+  const limited=await buildMetadata(snap(1,2),new Map([[1,cached(1)]]),async()=>{requests++;throw Object.assign(Error('limited'),{status});},wait,now);
+  assert.equal(requests,1);assert.equal(limited.cooldown,now+(status===403?2:1)*hour);assert.equal(limited.games[0].name,'cached 1');
+  const again=await buildMetadata(snap(1,2),new Map([[1,cached(1)]]),async()=>{requests++;return 'unexpected';},wait,now+1000,retryState(limited,now+1000));
+  assert.equal(requests,1);assert.equal(again.cooldown,limited.cooldown);
+ }
+ const unavailable=await buildMetadata(snap(5),new Map(),async()=>'',wait,now);
+ assert.equal(unavailable.retries[0].reason,'unavailable');assert.equal(unavailable.retries[0].next,now+6*hour);
+ const repeated=await buildMetadata(snap(5),new Map(),async()=>'',wait,now+7*hour,retryState(unavailable,now+7*hour));
+ assert.equal(repeated.retries[0].next,now+19*hour);
+ const retained=await buildMetadata(snap(1),new Map([[1,cached(1)],[2,cached(2)]]),async()=>{throw Error('offline');},wait,now);
+ assert.equal(retained.games.length,1);assert.equal(retained.games[0].name,'cached 1');
+ requests=0;
+ const cap=await buildMetadata(snap(...Array.from({length:45},(_,i)=>i+1)),new Map(),async()=>{requests++;return 'name';},wait,now);
+ assert.equal(cap.games.length,40);assert.equal(requests,80);
+ console.log('PASS: metadata priority, partial names, cooldown, retries, old-name retention, public scope and batch cap');
+})().catch(e=>{console.error(e);process.exitCode=1;});
