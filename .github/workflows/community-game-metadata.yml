@@ -7,10 +7,6 @@ on:
       - 'docs/community/catalog.js'
       - 'tests/test_game_metadata_retry.js'
       - '.github/workflows/community-game-metadata.yml'
-  # Run every 30 minutes in Beijing time; avoid the top of the hour.
-  schedule:
-    - cron: '21,51 * * * *'
-      timezone: 'Asia/Shanghai'
   workflow_dispatch:
     inputs:
       force_appid:
