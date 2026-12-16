@@ -2,6 +2,12 @@
   "schema": 1,
   "games": [
     {
+      "appid": 1313,
+      "name": "SiN Gold (1998)",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
       "appid": 21010,
       "name": "Watchmen: The End is Nigh",
       "alt": "",
@@ -12,6 +18,60 @@
       "name": "Watchmen: The End is Nigh Part 2",
       "alt": "",
       "checked": 1797395478800
+    },
+    {
+      "appid": 25620,
+      "name": "Eschalon: Book II",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 105000,
+      "name": "A New Beginning - Final Cut",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 107300,
+      "name": "Breath of Death VII",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 107310,
+      "name": "Cthulhu Saves the World",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 200960,
+      "name": "Geneforge 1",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 200980,
+      "name": "Geneforge 2",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 200990,
+      "name": "Geneforge 3",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 201000,
+      "name": "Geneforge 4: Rebellion",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 201010,
+      "name": "Geneforge 5: Overthrow",
+      "alt": "",
+      "checked": 1797429308933
     },
     {
       "appid": 245300,
@@ -26,10 +86,22 @@
       "checked": 1797340014719
     },
     {
+      "appid": 257870,
+      "name": "Eschalon: Book III",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
       "appid": 260160,
       "name": "The Last Tinker™: City of Colors",
       "alt": "",
       "checked": 1797395478800
+    },
+    {
+      "appid": 268540,
+      "name": "The Whispered World Special Edition",
+      "alt": "",
+      "checked": 1797429308933
     },
     {
       "appid": 275200,
@@ -74,6 +146,12 @@
       "checked": 1797340014719
     },
     {
+      "appid": 623940,
+      "name": "HIVESWAP: ACT 1",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
       "appid": 705450,
       "name": "Wunderdoktor",
       "alt": "",
@@ -84,6 +162,12 @@
       "name": "Nelly Cootalot: Spoonbeaks Ahoy! HD",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 833040,
+      "name": "Hiveswap Friendsim",
+      "alt": "",
+      "checked": 1797429308933
     },
     {
       "appid": 896520,
@@ -98,6 +182,12 @@
       "checked": 1797395478800
     },
     {
+      "appid": 1057540,
+      "name": "Cthulhu Saves Christmas",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
       "appid": 1064460,
       "name": "Murder House",
       "alt": "",
@@ -108,6 +198,18 @@
       "name": "Rainbow Billy: The Curse of the Leviathan",
       "alt": "",
       "checked": 1797395478800
+    },
+    {
+      "appid": 1144030,
+      "name": "Pesterquest",
+      "alt": "",
+      "checked": 1797429308933
+    },
+    {
+      "appid": 1181840,
+      "name": "HIVESWAP: ACT 2",
+      "alt": "",
+      "checked": 1797429308933
     },
     {
       "appid": 1318970,
@@ -178,5 +280,5 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1797395478800
+  "lastAttempt": 1797429308933
 }
