@@ -12,4 +12,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Confirm scheduled event
-        run: echo "PASS: GitHub event=${{ github.event_name }} at $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+        run: |
+          echo "PASS: GitHub event=${{ github.event_name }} at $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
