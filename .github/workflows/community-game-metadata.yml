@@ -4,9 +4,11 @@ on:
     branches: [main, preview-v1.1.2]
     paths:
       - 'scripts/update-community-game-metadata.js'
+      - 'docs/community/catalog.js'
+      - 'tests/test_game_metadata_retry.js'
       - '.github/workflows/community-game-metadata.yml'
   schedule:
-    - cron: '37 */6 * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --check docs/community/catalog.js
+      - run: node tests/test_game_metadata_retry.js
       - run: node scripts/update-community-game-metadata.js
       - name: Commit public game name cache only
         shell: bash
@@ -33,4 +37,4 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh public community game names'
-          git push origin "HEAD:$GITHUB_REF"
+          git push origin "HEAD:$GITHUB_REF" || { git pull --rebase origin "$GITHUB_REF" && git push origin "HEAD:$GITHUB_REF"; }
