@@ -2,6 +2,18 @@
   "schema": 1,
   "games": [
     {
+      "appid": 21010,
+      "name": "Watchmen: The End is Nigh",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
+      "appid": 21030,
+      "name": "Watchmen: The End is Nigh Part 2",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
       "appid": 245300,
       "name": "Disney Epic Mickey 2:  The Power of Two",
       "alt": "",
@@ -12,6 +24,18 @@
       "name": "Cosmic Star Heroine",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 260160,
+      "name": "The Last Tinker™: City of Colors",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
+      "appid": 275200,
+      "name": "Westerado: Double Barreled",
+      "alt": "",
+      "checked": 1797395478800
     },
     {
       "appid": 314810,
@@ -32,6 +56,12 @@
       "checked": 1797340014719
     },
     {
+      "appid": 435840,
+      "name": "The Preposterous Awesomeness of Everything",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
       "appid": 445040,
       "name": "Sorcery! Part 3",
       "alt": "",
@@ -42,6 +72,12 @@
       "name": "Sorcery! Part 4",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 705450,
+      "name": "Wunderdoktor",
+      "alt": "",
+      "checked": 1797395478800
     },
     {
       "appid": 763030,
@@ -56,10 +92,28 @@
       "checked": 1797340014719
     },
     {
+      "appid": 1015940,
+      "name": "Welcome to Elk",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
       "appid": 1064460,
       "name": "Murder House",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 1106830,
+      "name": "Rainbow Billy: The Curse of the Leviathan",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
+      "appid": 1318970,
+      "name": "This Way Madness Lies",
+      "alt": "",
+      "checked": 1797395478800
     },
     {
       "appid": 1405440,
@@ -72,6 +126,12 @@
       "name": "Shadow Man Remastered",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 1418540,
+      "name": "SEARCH PARTY: Director's Cut",
+      "alt": "",
+      "checked": 1797395478800
     },
     {
       "appid": 1668190,
@@ -90,6 +150,33 @@
       "name": "MOTHERED - A ROLE-PLAYING HORROR GAME",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 1840490,
+      "name": "Christmas Massacre",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
+      "appid": 2286390,
+      "name": "Tunnet",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
+      "appid": 2329130,
+      "name": "Rewind Or Die",
+      "alt": "",
+      "checked": 1797395478800
+    },
+    {
+      "appid": 3139140,
+      "name": "This Is Not Your House",
+      "alt": "",
+      "checked": 1797395478800
     }
-  ]
+  ],
+  "retries": [],
+  "cooldown": 0,
+  "lastAttempt": 1797395478800
 }
