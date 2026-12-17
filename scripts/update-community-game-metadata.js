@@ -85,7 +85,7 @@ async function main(){
  const now=Date.now(),state=retryState(raw,now),forceId=forceRefreshAppId(snap,old,process.env.FORCE_APPID,state,now);
  if(forceId)console.log('Forced one-time Steam name refresh for public AppID:',forceId);
  const result=await buildMetadata(snap,old,storeName,undefined,now,state);
- const data={schema:1,games:result.games,retries:result.retries,cooldown:result.cooldown,lastAttempt:result.lastAttempt};m.cleanGameMetadata(data);
+ const lastUpdated=result.games.reduce((max,g)=>Math.max(max,g.checked||0),0);\n const data={schema:1,games:result.games,retries:result.retries,cooldown:result.cooldown,lastAttempt:result.lastAttempt,lastRun:now,lastUpdated};m.cleanGameMetadata(data);
  // Keep retries even if none of the newly registered games can be named yet.
  // Existing names of still-public games are preserved by buildMetadata.
  const temp=FILE+'.tmp';await fs.writeFile(temp,JSON.stringify(data,null,2)+'\n');await fs.rename(temp,FILE);
