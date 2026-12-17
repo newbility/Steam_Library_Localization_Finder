@@ -266,12 +266,6 @@
       "checked": 1797395478800
     },
     {
-      "appid": 1359980,
-      "name": "POSTAL: Brain Damaged",
-      "alt": "",
-      "checked": 1797446600615
-    },
-    {
       "appid": 1405440,
       "name": "The Horror Of Salazar House",
       "alt": "",
@@ -353,6 +347,6 @@
   "retries": [],
   "cooldown": 0,
   "lastAttempt": 1797493395856,
-  "lastRun": 1797493395856,
+  "lastRun": 1797495195398,
   "lastUpdated": 1797493395856
 }
