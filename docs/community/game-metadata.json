@@ -314,6 +314,12 @@
       "checked": 1797395478800
     },
     {
+      "appid": 1975180,
+      "name": "The Night of the Scissors",
+      "alt": "",
+      "checked": 1797493395856
+    },
+    {
       "appid": 2286390,
       "name": "Tunnet",
       "alt": "",
@@ -346,7 +352,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1797446600615,
-  "lastRun": 1797491593906,
-  "lastUpdated": 1797446600615
+  "lastAttempt": 1797493395856,
+  "lastRun": 1797493395856,
+  "lastUpdated": 1797493395856
 }
