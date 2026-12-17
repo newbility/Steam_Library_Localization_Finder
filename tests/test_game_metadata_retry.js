@@ -26,7 +26,7 @@ const cached=(appid,checked=now-8*day)=>({appid,name:'cached '+appid,alt:'旧名
  const r=await buildMetadata(snap(1,2,3,3),old,success,wait,now);
  assert.deepEqual(calls.map(x=>x[0]),[3,3,1,1]);
  assert.equal(r.games.length,3);assert.equal(r.games.find(x=>x.appid===2).name,'cached 2');
- assert.equal(r.retries.length,0);assert.equal(r.lastAttempt,now);\n assert.equal(r.total,3);
+ assert.equal(r.retries.length,0);assert.equal(r.lastAttempt,now); assert.equal(r.total,3);
  cleanGameMetadata({schema:1,games:r.games});
  const partial=await buildMetadata(snap(4),new Map(),async(id,lang)=>{if(lang==='schinese')throw Error('network');return 'English name';},wait,now);
  assert.equal(partial.games[0].name,'English name');assert.equal(partial.retries[0].reason,'temporary');assert.equal(partial.retries[0].next,now+hour/2);
