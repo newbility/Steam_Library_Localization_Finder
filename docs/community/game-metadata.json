@@ -346,5 +346,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1797446600615
+  "lastAttempt": 1797446600615,
+  "lastRun": 1797472992509,
+  "lastUpdated": 1797446600615
 }
