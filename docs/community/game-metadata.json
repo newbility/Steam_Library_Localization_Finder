@@ -98,6 +98,12 @@
       "checked": 1797429308933
     },
     {
+      "appid": 207170,
+      "name": "Legend of Grimrock",
+      "alt": "",
+      "checked": 1797684195704
+    },
+    {
       "appid": 245300,
       "name": "Disney Epic Mickey 2:  The Power of Two",
       "alt": "",
@@ -108,6 +114,12 @@
       "name": "Freedom Planet",
       "alt": "",
       "checked": 1797649999819
+    },
+    {
+      "appid": 251730,
+      "name": "Legend of Grimrock 2",
+      "alt": "",
+      "checked": 1797684195704
     },
     {
       "appid": 256460,
@@ -132,6 +144,12 @@
       "name": "The Whispered World Special Edition",
       "alt": "",
       "checked": 1797429308933
+    },
+    {
+      "appid": 274290,
+      "name": "Gods Will Be Watching",
+      "alt": "",
+      "checked": 1797684195704
     },
     {
       "appid": 275200,
@@ -170,6 +188,12 @@
       "checked": 1797340014719
     },
     {
+      "appid": 417860,
+      "name": "Emily is Away",
+      "alt": "",
+      "checked": 1797684195704
+    },
+    {
       "appid": 435840,
       "name": "The Preposterous Awesomeness of Everything",
       "alt": "",
@@ -186,6 +210,12 @@
       "name": "Sorcery! Part 4",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 523780,
+      "name": "Emily is Away Too",
+      "alt": "",
+      "checked": 1797684195704
     },
     {
       "appid": 559680,
@@ -228,6 +258,12 @@
       "name": "Stay Out of the House",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 978460,
+      "name": "Emily is Away <3",
+      "alt": "",
+      "checked": 1797684195704
     },
     {
       "appid": 1015940,
@@ -364,7 +400,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1797649999819,
-  "lastRun": 1797682411341,
-  "lastUpdated": 1797649999819
+  "lastAttempt": 1797684195704,
+  "lastRun": 1797684195704,
+  "lastUpdated": 1797684195704
 }
