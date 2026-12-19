@@ -104,6 +104,12 @@
       "checked": 1797684195704
     },
     {
+      "appid": 226740,
+      "name": "Monster Loves You!",
+      "alt": "",
+      "checked": 1797686001494
+    },
+    {
       "appid": 245300,
       "name": "Disney Epic Mickey 2:  The Power of Two",
       "alt": "",
@@ -204,6 +210,12 @@
       "name": "Sorcery! Part 3",
       "alt": "",
       "checked": 1797340014719
+    },
+    {
+      "appid": 446810,
+      "name": "Blossom Tales: The Sleeping King",
+      "alt": "",
+      "checked": 1797686001494
     },
     {
       "appid": 504800,
@@ -344,6 +356,18 @@
       "checked": 1797340014719
     },
     {
+      "appid": 1747830,
+      "name": "Blossom Tales II: The Minotaur Prince",
+      "alt": "",
+      "checked": 1797686001494
+    },
+    {
+      "appid": 1766390,
+      "name": "FORWARD: Escape the Fold - Ultimate Edition",
+      "alt": "",
+      "checked": 1797686001494
+    },
+    {
       "appid": 1830720,
       "name": "MOTHERED - A ROLE-PLAYING HORROR GAME",
       "alt": "",
@@ -380,6 +404,12 @@
       "checked": 1797395478800
     },
     {
+      "appid": 2535830,
+      "name": "Squirrel Stapler",
+      "alt": "",
+      "checked": 1797686001494
+    },
+    {
       "appid": 3139140,
       "name": "This Is Not Your House",
       "alt": "",
@@ -400,7 +430,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1797684195704,
-  "lastRun": 1797684195704,
-  "lastUpdated": 1797684195704
+  "lastAttempt": 1797686001494,
+  "lastRun": 1797686001494,
+  "lastUpdated": 1797686001494
 }
