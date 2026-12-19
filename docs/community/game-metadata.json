@@ -344,6 +344,12 @@
       "checked": 1797395478800
     },
     {
+      "appid": 1639790,
+      "name": "Northern Journey",
+      "alt": "",
+      "checked": 1797705794264
+    },
+    {
       "appid": 1668190,
       "name": "Once Upon a Jester",
       "alt": "",
@@ -430,7 +436,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1797686001494,
-  "lastRun": 1797703995822,
-  "lastUpdated": 1797686001494
+  "lastAttempt": 1797705794264,
+  "lastRun": 1797705794264,
+  "lastUpdated": 1797705794264
 }
