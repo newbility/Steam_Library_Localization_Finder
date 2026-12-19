@@ -104,6 +104,12 @@
       "checked": 1797340014719
     },
     {
+      "appid": 248310,
+      "name": "Freedom Planet",
+      "alt": "",
+      "checked": 1797649999819
+    },
+    {
       "appid": 256460,
       "name": "Cosmic Star Heroine",
       "alt": "",
@@ -186,6 +192,12 @@
       "name": "Vampire: The Masquerade - Redemption",
       "alt": "",
       "checked": 1797446600615
+    },
+    {
+      "appid": 595500,
+      "name": "Freedom Planet 2",
+      "alt": "",
+      "checked": 1797649999819
     },
     {
       "appid": 623940,
@@ -314,6 +326,12 @@
       "checked": 1797493395856
     },
     {
+      "appid": 2189640,
+      "name": "Cannibal Abduction",
+      "alt": "",
+      "checked": 1797649999819
+    },
+    {
       "appid": 2286390,
       "name": "Tunnet",
       "alt": "",
@@ -346,7 +364,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1797493395856,
-  "lastRun": 1797648212909,
-  "lastUpdated": 1797493395856
+  "lastAttempt": 1797649999819,
+  "lastRun": 1797649999819,
+  "lastUpdated": 1797649999819
 }
