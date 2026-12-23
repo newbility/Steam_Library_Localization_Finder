@@ -11,25 +11,25 @@
       "appid": 3810,
       "name": "BloodRayne (Legacy)",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 3820,
       "name": "BloodRayne 2 (Legacy)",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 8880,
       "name": "Freedom Force",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 20530,
       "name": "Red Faction",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 21010,
@@ -167,13 +167,13 @@
       "appid": 283290,
       "name": "Nosferatu: The Wrath of Malachi",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 292390,
       "name": "Realms of the Haunting",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 314810,
@@ -233,7 +233,7 @@
       "appid": 559680,
       "name": "Vampire: The Masquerade - Redemption",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 595500,
@@ -311,7 +311,7 @@
       "appid": 1170760,
       "name": "XIII - Classic",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 1181840,
@@ -425,18 +425,18 @@
       "appid": 3909960,
       "name": "Dementium: The Ward",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     },
     {
       "appid": 5342930,
       "name": "Dementium II",
       "alt": "",
-      "checked": 1797446600615
+      "checked": 1798053195239
     }
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798036997684,
-  "lastRun": 1798051398204,
-  "lastUpdated": 1798036997684
+  "lastAttempt": 1798053195239,
+  "lastRun": 1798053195239,
+  "lastUpdated": 1798053195239
 }
