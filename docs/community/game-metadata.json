@@ -389,7 +389,7 @@
       "appid": 1975180,
       "name": "The Night of the Scissors",
       "alt": "",
-      "checked": 1797493395856
+      "checked": 1798098196943
     },
     {
       "appid": 2189640,
@@ -436,7 +436,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798053195239,
-  "lastRun": 1798096395603,
-  "lastUpdated": 1798053195239
+  "lastAttempt": 1798098196943,
+  "lastRun": 1798098196943,
+  "lastUpdated": 1798098196943
 }
