@@ -119,7 +119,7 @@
       "appid": 248310,
       "name": "Freedom Planet",
       "alt": "",
-      "checked": 1797649999819
+      "checked": 1798256597571
     },
     {
       "appid": 251730,
@@ -239,7 +239,7 @@
       "appid": 595500,
       "name": "Freedom Planet 2",
       "alt": "",
-      "checked": 1797649999819
+      "checked": 1798256597571
     },
     {
       "appid": 623940,
@@ -395,7 +395,7 @@
       "appid": 2189640,
       "name": "Cannibal Abduction",
       "alt": "",
-      "checked": 1797649999819
+      "checked": 1798256597571
     },
     {
       "appid": 2286390,
@@ -436,7 +436,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798098196943,
-  "lastRun": 1798254795786,
-  "lastUpdated": 1798098196943
+  "lastAttempt": 1798256597571,
+  "lastRun": 1798256597571,
+  "lastUpdated": 1798256597571
 }
