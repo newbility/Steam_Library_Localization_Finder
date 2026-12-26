@@ -359,7 +359,7 @@
       "appid": 1639790,
       "name": "Northern Journey",
       "alt": "",
-      "checked": 1797705794264
+      "checked": 1798310598753
     },
     {
       "appid": 1668190,
@@ -448,7 +448,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798292595820,
-  "lastRun": 1798308795599,
-  "lastUpdated": 1798292595820
+  "lastAttempt": 1798310598753,
+  "lastRun": 1798310598753,
+  "lastUpdated": 1798310598753
 }
