@@ -128,6 +128,12 @@
       "checked": 1797684195704
     },
     {
+      "appid": 252710,
+      "name": "The Last Express Gold Edition",
+      "alt": "",
+      "checked": 1798270996606
+    },
+    {
       "appid": 256460,
       "name": "Cosmic Star Heroine",
       "alt": "",
@@ -186,6 +192,12 @@
       "name": "Nelly Cootalot: The Fowl Fleet",
       "alt": "",
       "checked": 1797945196337
+    },
+    {
+      "appid": 327740,
+      "name": "TRON 2.0",
+      "alt": "",
+      "checked": 1798270996606
     },
     {
       "appid": 411000,
@@ -436,7 +448,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798256597571,
-  "lastRun": 1798269195882,
-  "lastUpdated": 1798256597571
+  "lastAttempt": 1798270996606,
+  "lastRun": 1798270996606,
+  "lastUpdated": 1798270996606
 }
