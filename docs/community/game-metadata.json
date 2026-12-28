@@ -110,6 +110,12 @@
       "checked": 1798292595820
     },
     {
+      "appid": 241300,
+      "name": "Card City Nights 2",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
       "appid": 245300,
       "name": "Disney Epic Mickey 2:  The Power of Two",
       "alt": "",
@@ -158,6 +164,12 @@
       "checked": 1798035196996
     },
     {
+      "appid": 271820,
+      "name": "Card City Nights",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
       "appid": 274290,
       "name": "Gods Will Be Watching",
       "alt": "",
@@ -198,6 +210,12 @@
       "name": "TRON 2.0",
       "alt": "",
       "checked": 1798270996606
+    },
+    {
+      "appid": 328760,
+      "name": "SanctuaryRPG: Black Edition",
+      "alt": "",
+      "checked": 1798422204137
     },
     {
       "appid": 411000,
@@ -260,6 +278,12 @@
       "checked": 1798035196996
     },
     {
+      "appid": 659540,
+      "name": "Warsim: The Realm of Aslona",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
       "appid": 705450,
       "name": "Wunderdoktor",
       "alt": "",
@@ -278,10 +302,28 @@
       "checked": 1798035196996
     },
     {
+      "appid": 854940,
+      "name": "Ikenfell",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
       "appid": 896520,
       "name": "Stay Out of the House",
       "alt": "",
       "checked": 1797945196337
+    },
+    {
+      "appid": 963280,
+      "name": "Talk to Strangers",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
+      "appid": 963710,
+      "name": "Lost in Vivo",
+      "alt": "",
+      "checked": 1798422204137
     },
     {
       "appid": 978460,
@@ -332,10 +374,22 @@
       "checked": 1798035196996
     },
     {
+      "appid": 1191070,
+      "name": "[Chilla's Art] Yuki Onna | 雪女",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
       "appid": 1318970,
       "name": "This Way Madness Lies",
       "alt": "",
       "checked": 1798000995073
+    },
+    {
+      "appid": 1349960,
+      "name": "[Chilla's Art] The Ghost Train | 幽霊列車",
+      "alt": "",
+      "checked": 1798422204137
     },
     {
       "appid": 1405440,
@@ -356,6 +410,18 @@
       "checked": 1798000995073
     },
     {
+      "appid": 1503670,
+      "name": "[Chilla's Art] The Caregiver | 終焉介護",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
+      "appid": 1598160,
+      "name": "Bloodwash",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
       "appid": 1639790,
       "name": "Northern Journey",
       "alt": "",
@@ -366,6 +432,12 @@
       "name": "Once Upon a Jester",
       "alt": "",
       "checked": 1797945196337
+    },
+    {
+      "appid": 1681510,
+      "name": "Trenches - World War 1 Horror Survival Game",
+      "alt": "",
+      "checked": 1798422204137
     },
     {
       "appid": 1697720,
@@ -392,10 +464,22 @@
       "checked": 1797945196337
     },
     {
+      "appid": 1839880,
+      "name": "King Of The Castle",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
       "appid": 1840490,
       "name": "Christmas Massacre",
       "alt": "",
       "checked": 1798000995073
+    },
+    {
+      "appid": 1889640,
+      "name": "The Backrooms: Survival",
+      "alt": "",
+      "checked": 1798422204137
     },
     {
       "appid": 1975180,
@@ -404,10 +488,28 @@
       "checked": 1798098196943
     },
     {
+      "appid": 1985930,
+      "name": "The Backrooms 1998 - Found Footage Survival Horror Game",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
+      "appid": 2158740,
+      "name": "Within the Backrooms",
+      "alt": "",
+      "checked": 1798422204137
+    },
+    {
       "appid": 2189640,
       "name": "Cannibal Abduction",
       "alt": "",
       "checked": 1798256597571
+    },
+    {
+      "appid": 2276850,
+      "name": "The Voidness - Lidar Horror Survival Game",
+      "alt": "",
+      "checked": 1798422204137
     },
     {
       "appid": 2286390,
@@ -448,7 +550,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798310598753,
-  "lastRun": 1798420396270,
-  "lastUpdated": 1798310598753
+  "lastAttempt": 1798422204137,
+  "lastRun": 1798422204137,
+  "lastUpdated": 1798422204137
 }
