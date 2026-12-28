@@ -110,6 +110,12 @@
       "checked": 1798292595820
     },
     {
+      "appid": 233740,
+      "name": "Organ Trail: Director's Cut",
+      "alt": "",
+      "checked": 1798423997134
+    },
+    {
       "appid": 241300,
       "name": "Card City Nights 2",
       "alt": "",
@@ -264,6 +270,12 @@
       "name": "Vampire: The Masquerade - Redemption",
       "alt": "",
       "checked": 1798053195239
+    },
+    {
+      "appid": 568090,
+      "name": "Tattletail",
+      "alt": "",
+      "checked": 1798423997134
     },
     {
       "appid": 595500,
@@ -494,6 +506,12 @@
       "checked": 1798422204137
     },
     {
+      "appid": 2026880,
+      "name": "Deadly Night",
+      "alt": "",
+      "checked": 1798423997134
+    },
+    {
       "appid": 2158740,
       "name": "Within the Backrooms",
       "alt": "",
@@ -504,6 +522,12 @@
       "name": "Cannibal Abduction",
       "alt": "",
       "checked": 1798256597571
+    },
+    {
+      "appid": 2211640,
+      "name": "Who Knocks",
+      "alt": "",
+      "checked": 1798423997134
     },
     {
       "appid": 2276850,
@@ -524,10 +548,28 @@
       "checked": 1798000995073
     },
     {
+      "appid": 2341330,
+      "name": "Lost Alone Ultimate",
+      "alt": "",
+      "checked": 1798423997134
+    },
+    {
+      "appid": 2488890,
+      "name": "The Telephone",
+      "alt": "",
+      "checked": 1798423997134
+    },
+    {
       "appid": 2535830,
       "name": "Squirrel Stapler",
       "alt": "",
       "checked": 1798292595820
+    },
+    {
+      "appid": 2700240,
+      "name": "Bloody Ink",
+      "alt": "",
+      "checked": 1798423997134
     },
     {
       "appid": 3139140,
@@ -550,7 +592,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798422204137,
-  "lastRun": 1798422204137,
-  "lastUpdated": 1798422204137
+  "lastAttempt": 1798423997134,
+  "lastRun": 1798423997134,
+  "lastUpdated": 1798423997134
 }
