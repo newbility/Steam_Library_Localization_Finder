@@ -578,6 +578,12 @@
       "checked": 1798000995073
     },
     {
+      "appid": 3884520,
+      "name": "Blood: Refreshed Supply™",
+      "alt": "",
+      "checked": 1798526594999
+    },
+    {
       "appid": 3909960,
       "name": "Dementium: The Ward",
       "alt": "",
@@ -592,7 +598,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798423997134,
-  "lastRun": 1798524794333,
-  "lastUpdated": 1798423997134
+  "lastAttempt": 1798526594999,
+  "lastRun": 1798526594999,
+  "lastUpdated": 1798526594999
 }
