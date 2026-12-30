@@ -5,7 +5,7 @@
       "appid": 1313,
       "name": "SiN Gold (1998)",
       "alt": "",
-      "checked": 1798036997684
+      "checked": 1798643599547
     },
     {
       "appid": 3810,
@@ -598,7 +598,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798641797567,
-  "lastRun": 1798641797567,
-  "lastUpdated": 1798641797567
+  "lastAttempt": 1798643599547,
+  "lastRun": 1798643599547,
+  "lastUpdated": 1798643599547
 }
