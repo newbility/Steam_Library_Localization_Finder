@@ -107,7 +107,7 @@
       "appid": 226740,
       "name": "Monster Loves You!",
       "alt": "",
-      "checked": 1798292595820
+      "checked": 1798899192886
     },
     {
       "appid": 233740,
@@ -251,7 +251,7 @@
       "appid": 446810,
       "name": "Blossom Tales: The Sleeping King",
       "alt": "",
-      "checked": 1798292595820
+      "checked": 1798899192886
     },
     {
       "appid": 504800,
@@ -461,13 +461,13 @@
       "appid": 1747830,
       "name": "Blossom Tales II: The Minotaur Prince",
       "alt": "",
-      "checked": 1798292595820
+      "checked": 1798899192886
     },
     {
       "appid": 1766390,
       "name": "FORWARD: Escape the Fold - Ultimate Edition",
       "alt": "",
-      "checked": 1798292595820
+      "checked": 1798899192886
     },
     {
       "appid": 1830720,
@@ -563,7 +563,7 @@
       "appid": 2535830,
       "name": "Squirrel Stapler",
       "alt": "",
-      "checked": 1798292595820
+      "checked": 1798899192886
     },
     {
       "appid": 2700240,
@@ -598,7 +598,7 @@
   ],
   "retries": [],
   "cooldown": 0,
-  "lastAttempt": 1798895592173,
-  "lastRun": 1798897391093,
-  "lastUpdated": 1798895592173
+  "lastAttempt": 1798899192886,
+  "lastRun": 1798899192886,
+  "lastUpdated": 1798899192886
 }
